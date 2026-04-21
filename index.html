@@ -1,0 +1,1945 @@
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCDO – March Monthly Monitoring Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    background:linear-gradient(135deg,#b1d5e6 0%,#87ceeb 100%);
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    padding:20px;min-height:100vh;
+}
+.container{
+    max-width:1350px;margin:0 auto;
+    background:rgb(138,201,241);
+    border-radius:15px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.2);
+    overflow:hidden;
+}
+/* ── HEADER ── */
+.header{
+    background:linear-gradient(135deg,#1a237e 0%,#283593 100%);
+    color:white;border-bottom:4px solid #FFD700;
+    padding:12px 20px;position:relative;
+}
+.header-inner{display:flex;align-items:center;gap:16px;}
+.header-logo img{
+    height:80px;width:80px;object-fit:contain;
+    border-radius:50%;border:3px solid #FFD700;
+    background:#fff;padding:2px;
+}
+.header-text{text-align:center;flex:1;}
+.header-text h1{
+    font-size:1.55em;font-weight:bold;text-transform:uppercase;
+    letter-spacing:2px;text-shadow:2px 2px 4px rgba(0,0,0,0.3);
+    margin-bottom:2px;
+}
+.header-text h2{
+    font-size:1em;font-weight:bold;text-transform:uppercase;
+    letter-spacing:1.5px;color:#FFD700;margin-top:2px;
+}
+.header-text h3{
+    font-size:0.85em;font-weight:bold;text-transform:uppercase;
+    letter-spacing:1px;color:#FFD700;opacity:0.88;margin-top:2px;
+}
+.header-controls{
+    display:flex;flex-direction:column;gap:8px;align-items:flex-end;
+}
+.toggle-row{display:flex;align-items:center;gap:6px;}
+.toggle-label{color:#fff;font-size:0.82em;font-weight:bold;text-shadow:1px 1px 2px rgba(0,0,0,.3);}
+.toggle-switch{position:relative;width:50px;height:26px;display:inline-block;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
+    background:#ffb366;transition:.4s;border-radius:26px;box-shadow:0 2px 5px rgba(0,0,0,.3);}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;
+    background:#fff;transition:.4s;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+input:checked+.slider{background:#2ecc71;}
+input:checked+.slider:before{transform:translateX(24px);}
+.voice-status{color:#fff;font-size:.75em;font-weight:bold;min-width:28px;}
+.voice-indicator{display:none;color:#fff;font-size:1.2em;animation:pulse 1.5s infinite;margin-left:4px;}
+.voice-indicator.listening{display:inline-flex;align-items:center;gap:4px;}
+.listening-text{font-size:.72em;font-weight:bold;letter-spacing:.5px;color:#e74c3c;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.05);opacity:.9;}}
+
+/* ── PAGE TABS ── */
+.page-tabs{
+    display:flex;gap:0;background:#1a237e;padding:0 20px;
+}
+.page-tab{
+    padding:10px 28px;cursor:pointer;color:#aab;font-weight:bold;font-size:0.95em;
+    border-bottom:3px solid transparent;transition:all .3s;text-transform:uppercase;letter-spacing:1px;
+}
+.page-tab.active{color:#FFD700;border-bottom:3px solid #FFD700;background:rgba(255,255,255,0.08);}
+.page-tab:hover{color:#fff;}
+
+.page-content{display:none;}
+.page-content.active{display:block;}
+
+/* ── FORM BODY ── */
+.form-container{padding:24px;background:#e4e7e7;}
+.info-section{
+    background:rgb(212,220,218);padding:18px;margin-bottom:18px;
+    border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,.1);
+}
+.info-section h2{
+    font-size:1.1em;font-weight:bold;color:#2c3e50;
+    margin-bottom:12px;text-align:center;
+    background:linear-gradient(135deg,#1a237e,#3949ab);
+    color:#fff;padding:7px 10px;border-radius:5px;letter-spacing:1px;
+}
+.info-fields{display:flex;justify-content:flex-start;gap:14px;margin-bottom:12px;flex-wrap:wrap;}
+.info-field{flex:0 1 220px;}
+.info-field.wide{flex:0 1 300px;}
+.info-field.full-width{flex:1 1 100%;}
+.info-field label{display:block;font-weight:bold;margin-bottom:4px;color:#2c3e50;font-size:11px;text-transform:uppercase;}
+
+input[type="text"],input[type="time"],input[type="date"],
+input[type="number"],input[type="file"],select,textarea{
+    width:100%;padding:7px;border:2px solid #b3d9ff;
+    border-radius:5px;font-size:12px;font-weight:bold;
+    transition:border-color .3s,box-shadow .3s;background:#fff;
+}
+input[type="text"]:focus,input[type="time"]:focus,input[type="date"]:focus,
+input[type="number"]:focus,select:focus,textarea:focus{
+    outline:none;border-color:#4a90e2;box-shadow:0 0 8px rgba(74,144,226,.3);}
+input[type="text"],textarea{text-transform:uppercase;}
+
+/* ── TABLES ── */
+.table-wrapper{overflow-x:auto;margin-bottom:10px;border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,.1);}
+table{width:100%;border-collapse:collapse;background:#fff;}
+thead{background:linear-gradient(135deg,#1a237e 0%,#4a8ec2 100%);color:#fff;}
+th{padding:9px 7px;text-align:center;font-weight:bold;font-size:11px;
+    border:2px solid #3a7ca5;text-transform:uppercase;}
+tbody tr{transition:background-color .3s;}
+tbody tr:nth-child(odd){background:#f0f8ff;}
+tbody tr:nth-child(even){background:#fff;}
+tbody tr:hover{background:#d4e9ff;}
+td{padding:6px;border:1px solid #b3d9ff;text-align:center;font-size:11px;}
+td:first-child{font-weight:bold;background:#e6f2ff;}
+td input[type="text"],td input[type="number"],td input[type="date"]{
+    border:1px solid #ccc;padding:4px;font-size:11px;min-width:70px;}
+td select{border:1px solid #ccc;padding:4px;font-size:11px;}
+
+.add-row-btn{
+    background:linear-gradient(135deg,#27ae60 0%,#229954 100%);
+    color:#fff;padding:6px 14px;border:none;border-radius:6px;
+    cursor:pointer;font-size:11px;font-weight:bold;margin-top:6px;transition:all .3s;
+}
+.add-row-btn:hover{background:linear-gradient(135deg,#229954 0%,#1e8449 100%);transform:translateY(-1px);}
+
+/* ── SUMMARY CARD ── */
+.summary-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;
+}
+.summary-card{
+    background:#fff;border-radius:8px;padding:14px;
+    border:2px solid #b3d9ff;box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.summary-card h3{
+    font-size:0.88em;font-weight:bold;color:#1a237e;margin-bottom:10px;
+    text-align:center;background:linear-gradient(135deg,#e8f0fe,#c5cbe3);
+    padding:5px;border-radius:5px;text-transform:uppercase;
+}
+.summary-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;}
+.summary-row label{font-size:11px;font-weight:bold;color:#2c3e50;flex:1;}
+.summary-row input{width:80px;flex-shrink:0;text-align:center;}
+
+/* ── SIGNATURES ── */
+.sig-section{
+    background:rgb(212,220,218);padding:14px 18px;margin-bottom:18px;
+    border-radius:8px;box-shadow:0 4px 15px rgba(255,255,255,.1);
+}
+.sig-section h2{font-size:1.1em;font-weight:bold;color:#fff;margin-bottom:10px;text-align:center;
+    background:linear-gradient(135deg,#1a237e,#3949ab);padding:7px 10px;border-radius:5px;}
+.sig-right-wrap{display:flex;justify-content:flex-end;}
+.sig-card{
+    width:320px;background:#fff;border-radius:8px;padding:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.sig-card h3{
+    font-size:0.85em;font-weight:bold;color:#1a237e;
+    margin-bottom:8px;text-align:center;
+    background:linear-gradient(135deg,#e8f0fe,#c5cbe3);
+    padding:4px;border-radius:5px;
+}
+.sig-card .sig-fields-inline{display:flex;gap:8px;flex-wrap:wrap;}
+.sig-card .sig-fields-inline .info-field{flex:1 1 120px;min-width:100px;}
+
+/* ── BUTTONS ── */
+.button-group{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+button{
+    padding:10px 24px;font-size:.9em;font-weight:bold;border:none;border-radius:8px;
+    cursor:pointer;transition:all .3s;text-transform:uppercase;letter-spacing:1px;
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+}
+.submit-btn{background:linear-gradient(135deg,#3498db,#2980b9);color:#fff;}
+.submit-btn:hover{background:linear-gradient(135deg,#2980b9,#21618c);transform:translateY(-2px);}
+.pdf-btn{background:linear-gradient(135deg,#e67e22,#d35400);color:#fff;}
+.pdf-btn:hover{background:linear-gradient(135deg,#d35400,#ba4a00);transform:translateY(-2px);}
+.save-draft-btn{background:linear-gradient(135deg,#9b59b6,#8e44ad);color:#fff;}
+.save-draft-btn:hover{background:linear-gradient(135deg,#8e44ad,#7d3c98);transform:translateY(-2px);}
+.upload-draft-btn{background:linear-gradient(135deg,#16a085,#138d75);color:#fff;}
+.upload-draft-btn:hover{background:linear-gradient(135deg,#138d75,#117a65);transform:translateY(-2px);}
+.next-btn{background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;}
+.next-btn:hover{background:linear-gradient(135deg,#e67e22,#d35400);transform:translateY(-2px);}
+
+.message{
+    display:none;margin-bottom:12px;padding:14px 18px;border-radius:8px;
+    text-align:center;font-weight:bold;font-size:1em;
+    box-shadow:0 3px 12px rgba(0,0,0,.15);
+}
+.message.success{background:#d4edda;color:#155724;border:2px solid #c3e6cb;}
+.message.error{background:#f8d7da;color:#721c24;border:2px solid #f5c6cb;}
+
+
+
+/* ── SPM / CVVRS TABLE ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+@media(max-width:768px){
+    .header-text h1{font-size:1.1em;}
+    .header-inner{flex-direction:column;text-align:center;}
+    .header-controls{align-items:center;}
+    .button-group{flex-direction:column;}
+    button{width:100%;}
+    .two-col{grid-template-columns:1fr;}
+    .sig-card{width:100%;}
+}
+</style>
+</head>
+<body>
+
+
+
+<div class="container">
+
+    <!-- ── HEADER ── -->
+    <div class="header">
+        <div class="header-inner">
+            <div class="header-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Indian_Railways_Logo.svg/150px-Indian_Railways_Logo.svg.png" alt="Indian Railways" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23003087%22/><text x=%2250%22 y=%2258%22 font-size=%2224%22 text-anchor=%22middle%22 fill=%22gold%22 font-weight=%22bold%22>IR</text></svg>'">
+            </div>
+            <div class="header-text">
+                <h1>Monitoring Details of Assigned LP, ALP and LPS</h1>
+                <h2>MCDO – March Monthly Report</h2>
+                <h3>Raipur Division</h3>
+            </div>
+            <div class="header-controls">
+                <div class="toggle-row">
+                    <span class="toggle-label">📱 Mobile</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="mobileToggle" onchange="toggleMobileView()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">🎤 Voice</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="voiceToggle" onchange="toggleVoiceTyping()">
+                        <span class="slider"></span>
+                    </label>
+                    <span class="voice-status" id="voiceStatus">OFF</span>
+                    <span class="voice-indicator" id="voiceIndicator">
+                        <span>🎤</span><span class="listening-text">Listening</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── PAGE TABS ── -->
+    <div class="page-tabs">
+        <div class="page-tab active" onclick="switchPage(1)" id="tab1">📋 Page 1 — Annexure I (LP/ALP Monitoring)</div>
+        <div class="page-tab" onclick="switchPage(2)" id="tab2">📊 Page 2 — Annexure II (Ambush + SPM)</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE 1 — ANNEXURE I
+    ══════════════════════════════════════════════════ -->
+    <div id="page1" class="page-content active">
+    <div class="form-container">
+
+        <!-- ── SECTION 1: CLI & HQ Details ── -->
+        <div class="info-section">
+            <h2>CLI &amp; HQ Details — ANNEXURE-I</h2>
+            <div class="info-fields">
+                <div class="info-field wide">
+                    <label>Name of CLI:</label>
+                    <select id="cliName" onchange="syncAllSigDropdowns()">
+                        <option value="">— Select CLI Name —</option>
+                        <option>AMIT KUMAR BANKURE/CLI/BYT</option>
+                        <option>A K REDDY/CLI/BIA</option><option>A.R.TARAM/CLI/BIA</option>
+                        <option>ABDUL MOIN KHAN/CLI/BIA</option><option>AKHILESH KUMAR/CLI/BIA</option>
+                        <option>ANANT PRAKASH SHRIVASTAVA/CLI/BIA</option><option>ANIL KUMAR/CLI/BIA</option>
+                        <option>ANKIT RAM KANT/CLI/BIA</option><option>AVON KUMAR SAHU/CLI/R</option>
+                        <option>ASHISH WANJARI/CLI/BYT</option><option>B B KUSHWAHA/CLI/BIA</option>
+                        <option>B K HARMUKH/CLI/BIA</option><option>B. K. SAHA/CLI/BIA</option>
+                        <option>B.K.SONI/CLI/BIA</option><option>BHARAT SINGH ATBHAIYYA/CLI/R</option>
+                        <option>BHOLI CHAUDHARY/CLI/R</option><option>BIKRAMJIT KANRAR/CLI/BIA</option>
+                        <option>BINOD KUMAR RAM/CLI/R</option><option>DEEPANNITA PUNTAMBEKAR/CLI/BIA</option>
+                        <option>DILLI RAO/CLI/BYT</option><option>G. C. BISWAS/CLI/R</option>
+                        <option>G. V. R. K. MADHU/CLI/BIA</option><option>GIRDHARI LAL/CLI/R</option>
+                        <option>JAISHANKAR SHARMA/CLI/BIA</option><option>JITENDRA KUMAR MISHRA/CLI/BYT</option>
+                        <option>K P LAHARE/CLI/R</option><option>K P HIRWANI/CLI/BYT</option>
+                        <option>K. K. SAHU/CLI/BIA</option><option>KHUSAL SINGH/CLI/DRZ</option>
+                        <option>MAHESHWAR/CLI/BIA</option><option>MANOJ KUMAR SAO/CLI/R</option>
+                        <option>MANSUKH LAL CHANDRAKAR/CLI/R</option><option>MOHIT KUMAR SWARNKAR/CLI/BIA</option>
+                        <option>N. R. KARPAL/CLI/BIA</option><option>N.K. BHOI/CLI/R</option>
+                        <option>NITIN KUKDE/CLI/BYT</option><option>NIRMAL KUMAR/CLI/BYT</option>
+                        <option>P.K. PATEL/CLI/BIA</option><option>PANKAJ KUMAR SINGH/CLI/BIA</option>
+                        <option>PAWAN KUMAR SINGH/CLI/BIA</option><option>PALAK RAM ALENDRA/CLI/DRZ</option>
+                        <option>RAJENDRA KUMAR/CLI/BIA</option><option>RAJESH KUMAR DESHMUKH/CLI/R</option>
+                        <option>RAJNEESH BENERJEE/CLI/BIA</option><option>RANJEET SINGH/CLI/BYT</option>
+                        <option>RAKESH KUMAR KOSTA/CLI/DRZ</option><option>S K GAUTAM/CLI/BIA</option>
+                        <option>S S HUSSAIN/CLI/BIA</option><option>S. C. RAI/CLI/BIA</option>
+                        <option>S. K. SINGH/CLI/BIA</option><option>S. L. SONI/CLI/R</option>
+                        <option>SANJAY KUMAR ROY/CLI/BIA</option><option>SANJAY SINGH/CLI/BYT</option>
+                        <option>SANJEEV KUMAR SHARMA/CLI/BIA</option><option>SANTOSH KUAMAR PATKAR/CLI/BIA</option>
+                        <option>SHAILENDRA SINGH/CLI/BIA</option><option>SUNDEEP KUMAR SHARMA/CLI/BIA</option>
+                        <option>SUNIL KUMAR DEWANGAN/CLI/BIA</option><option>SANAT KUMAR SAHU/CLI/DRZ</option>
+                        <option>V.K. BHAGAT/CLI/R</option><option>VIJAY KUMAR ARYA/CLI/BIA</option>
+                        <option>VIKAS SHENDE/CLI/BIA</option><option>VINAY KUMAR VINCHURE/CLI/BIA</option>
+                        <option>VINAY PANTAWANE/CLI/BIA</option><option>Y. RAMU/CLI/BIA</option>
+                        <option>YOGESH KUMAR MIHAULIA/CLI/BIA</option><option>OTHERS</option>
+                    </select>
+                </div>
+                <div class="info-field">
+                    <label>HQ:</label>
+                    <select id="hq">
+                        <option value="">— Select HQ —</option>
+                        <option>BYT</option><option>BIA</option><option>R</option><option>DRZ</option>
+                        <option>BSP</option>
+                    </select>
+                </div>
+                <div class="info-field">
+                    <label>Month:</label>
+                    <input type="text" id="monthYear">
+                </div>
+                <div class="info-field">
+                    <label>Date of Submission:</label>
+                    <input type="date" id="submissionDate">
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 2: Assigned LP, ALP, LPS Monitoring Table (15 rows) ── -->
+        <div class="info-section">
+            <h2>Monitoring Details of Assigned LP, ALP and LPS</h2>
+            <div class="table-wrapper">
+                <table id="lpTable">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">S.NO.</th>
+                            <th style="width:60px;">Grade</th>
+                            <th style="min-width:170px;">Name of Assigned LP</th>
+                            <th style="width:100px;">Date of FP</th>
+                            <th style="width:120px;">Date of Lobby Counselling</th>
+                            <th style="min-width:170px;">Name of Assigned ALP/LPS (with Grade)</th>
+                            <th style="width:100px;">Date of FP</th>
+                            <th style="width:120px;">Date of Lobby Counselling</th>
+                            <th style="width:80px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lpBody">
+                    </tbody>
+                </table>
+            </div>
+            <button class="add-row-btn" onclick="addLPRow()">➕ Add Row</button>
+        </div>
+
+        <!-- ── SECTIONS 5 & 6: Activity/Training + Special Drives (moved above Summary) ── -->
+        <div class="two-col">
+            <!-- ── ACTIVITY / TRAINING AND SPECIAL EVENTS ── -->
+            <div class="info-section">
+                <h2>ACTIVITY / TRAINING AND SPECIAL EVENTS</h2>
+                <div class="table-wrapper">
+                    <table id="actTable">
+                        <thead>
+                            <tr>
+                                <th style="width:30px;">SN</th>
+                                <th>ACTIVITY / EVENT</th>
+                                <th style="width:80px;">DATE</th>
+                                <th style="width:80px;">PLACE</th>
+                                <th style="width:120px;">REMARKS</th>
+                                <th style="width:55px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="actBody">
+                        </tbody>
+                    </table>
+                </div>
+                <button class="add-row-btn" onclick="addActivityRow()">&#10133; Add Activity</button>
+            </div>
+
+            <!-- ── Special Drives Undertaken ── -->
+            <div class="info-section">
+                <h2>Special Drives Undertaken</h2>
+                <div class="table-wrapper">
+                    <table id="driveTable" style="table-layout:fixed;width:100%;">
+                        <thead>
+                            <tr>
+                                <th style="width:30px;">SN</th>
+                                <th>Special Drive Description</th>
+                                <th style="width:90px;">Status</th>
+                                <th style="width:55px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="driveBody">
+                        </tbody>
+                    </table>
+                </div>
+                <button class="add-row-btn" onclick="addDriveRow()">➕ Add Drive</button>
+            </div>
+        </div>
+
+        <!-- ── SECTION 3: SUMMARY ── -->
+        <div class="info-section">
+            <h2>Summary</h2>
+            <div class="summary-grid">
+                <!-- LP Summary -->
+                <div class="summary-card">
+                    <h3>Assigned LP, ALP, LPS Statistics</h3>
+                    <div class="summary-row">
+                        <label>No. of Assigned LPs Allotted (Total):</label>
+                        <input type="number" id="sum_lpAllottedTotal">
+                    </div>
+                    <div class="summary-row">
+                        <label>&nbsp;&nbsp;— Category A:</label>
+                        <input type="number" id="sum_lpAllottedA">
+                    </div>
+                    <div class="summary-row">
+                        <label>&nbsp;&nbsp;— Category B:</label>
+                        <input type="number" id="sum_lpAllottedB">
+                    </div>
+                    <div class="summary-row">
+                        <label>&nbsp;&nbsp;— Category C:</label>
+                        <input type="number" id="sum_lpAllottedC">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div class="summary-row">
+                        <label>No. of Assigned LP – FPI (Total):</label>
+                        <input type="number" id="sum_lpFPITotal">
+                    </div>
+                    <div class="summary-row">
+                        <label>&nbsp;&nbsp;— Category A:</label>
+                        <input type="number" id="sum_lpFPIA">
+                    </div>
+                    <div class="summary-row">
+                        <label>&nbsp;&nbsp;— Category B:</label>
+                        <input type="number" id="sum_lpFPIB">
+                    </div>
+                    <div class="summary-row">
+                        <label>&nbsp;&nbsp;— Category C:</label>
+                        <input type="number" id="sum_lpFPIC">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div class="summary-row">
+                        <label>No. of Non-Assign LP Monitored:</label>
+                        <input type="number" id="sum_nonAssignLP">
+                    </div>
+                    <div class="summary-row">
+                        <label>No. of Grading Changed During Month:</label>
+                        <input type="number" id="sum_gradingChanged">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div style="font-size:11px;font-weight:bold;color:#1a237e;margin-bottom:6px;">ALPs ASSIGNED</div>
+                    <div class="summary-row"><label>No. of ALPs Assigned (Allotted):</label><input type="number" id="sum_alpAllotted"></div>
+                    <div class="summary-row"><label>No. of ALPs – FPI Done:</label><input type="number" id="sum_alpFPI"></div>
+                    <div class="summary-row"><label>No. of ALPs – Counselled:</label><input type="number" id="sum_alpCounselled"></div>
+                    <div class="summary-row"><label>No. of ALPs – Balance:</label><input type="number" id="sum_alpBalance"></div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div style="font-size:11px;font-weight:bold;color:#1a237e;margin-bottom:6px;">LP (SHUNTER) ASSIGNED</div>
+                    <div class="summary-row"><label>No. of LP(Shunter) Assigned:</label><input type="text" id="sum_shunterAssigned"></div>
+                </div>
+
+                <!-- Train Monitoring -->
+                <div class="summary-card">
+                    <h3>Train Monitoring</h3>
+                    <div class="summary-row">
+                        <label>Total Mail Exp./Passenger Monitored (Day):</label>
+                        <input type="number" id="sum_mailDay">
+                    </div>
+                    <div class="summary-row">
+                        <label>Total Mail Exp./Passenger Monitored (Night):</label>
+                        <input type="number" id="sum_mailNight">
+                    </div>
+                    <div class="summary-row">
+                        <label>Mail/Passenger Total KM:</label>
+                        <input type="number" id="sum_mailKM">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div class="summary-row">
+                        <label>Total Goods Train Monitored (Day):</label>
+                        <input type="number" id="sum_goodsDay">
+                    </div>
+                    <div class="summary-row">
+                        <label>Total Goods Train Monitored (Night):</label>
+                        <input type="number" id="sum_goodsNight">
+                    </div>
+                    <div class="summary-row">
+                        <label>Goods Train Total KM:</label>
+                        <input type="number" id="sum_goodsKM">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div class="summary-row">
+                        <label>No. of Assigned LPS Monitored:</label>
+                        <input type="text" id="sum_lpsMonitored">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div class="summary-row">
+                        <label>No. of SPM Done:</label>
+                        <input type="number" id="sum_spmDone">
+                    </div>
+                    <div class="summary-row">
+                        <label>No. of CVVRS Done:</label>
+                        <input type="number" id="sum_cvvrsDone">
+                    </div>
+                </div>
+
+                <!-- Overdue & Inspection -->
+                <div class="summary-card">
+                    <h3>Overdue &amp; Inspection</h3>
+                    <div class="summary-row">
+                        <label>Overdue Category A:</label>
+                        <input type="text" id="sum_overdueA">
+                    </div>
+                    <div class="summary-row">
+                        <label>Overdue Category B:</label>
+                        <input type="text" id="sum_overdueB">
+                    </div>
+                    <div class="summary-row">
+                        <label>Overdue Category C:</label>
+                        <input type="text" id="sum_overdueC">
+                    </div>
+                    <div class="summary-row">
+                        <label>Overdue Reason:</label>
+                        <input type="text" id="sum_overdueReason">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div class="summary-row">
+                        <label>Level Crossing (Day):</label>
+                        <input type="number" id="sum_lcDay">
+                    </div>
+                    <div class="summary-row">
+                        <label>Level Crossing (Night):</label>
+                        <input type="number" id="sum_lcNight">
+                    </div>
+                    <div class="summary-row">
+                        <label>Level Crossing KM:</label>
+                        <input type="number" id="sum_lcKM">
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div class="summary-row">
+                        <label>Station Inspection:</label>
+                        <input type="text" id="sum_stationInsp">
+                    </div>
+                    <div class="summary-row">
+                        <label>Running Room Inspection:</label>
+                        <input type="text" id="sum_rrInsp">
+                    </div>
+                    <div class="summary-row">
+                        <label>Lobby Inspection:</label>
+                        <input type="number" id="sum_lobbyInsp">
+                    </div>
+                    <div class="summary-row">
+                        <label>Ambush Check (Total):</label>
+                        <input type="number" id="sum_ambushTotal">
+                    </div>
+                    <div class="summary-row">
+                        <label>Derailment/Accident/Unusual Attended:</label>
+                        <input type="text" id="sum_derailment">
+                    </div>
+                    <div class="summary-row">
+                        <label>Shunting Monitoring:</label>
+                        <input type="number" id="sum_shunting">
+                    </div>
+                    <div class="summary-row">
+                        <label>Loco Failure Attended:</label>
+                        <input type="text" id="sum_locoFailure">
+                    </div>
+                    <div class="summary-row">
+                        <label>No. of Signal Put Back O/A of Train:</label>
+                        <input type="text" id="sum_signalPutBack">
+                    </div>
+                    <div class="summary-row">
+                        <label>No. of Irregularities (CMS):</label>
+                        <input type="number" id="sum_cmsIrr">
+                    </div>
+                    <div class="summary-row">
+                        <label>No. of Attentions:</label>
+                        <input type="number" id="sum_cmsAtten">
+                    </div>
+                </div>
+
+                <!-- Goods / Coaching / ALP -->
+                <div class="summary-card">
+                    <h3>Goods / Coaching Breakdown</h3>
+                    <div style="margin-bottom:8px;">
+                        <div style="font-size:11px;font-weight:bold;color:#1a237e;margin-bottom:6px;">GOODS</div>
+                        <div class="summary-row"><label>Day:</label><input type="number" id="sum_goodsBD"></div>
+                        <div class="summary-row"><label>Night:</label><input type="number" id="sum_goodsBN"></div>
+                    </div>
+                    <hr style="margin:8px 0;border-color:#b3d9ff;">
+                    <div style="margin-bottom:8px;">
+                        <div style="font-size:11px;font-weight:bold;color:#1a237e;margin-bottom:6px;">COACHING</div>
+                        <div class="summary-row"><label>Day:</label><input type="number" id="sum_coachBD"></div>
+                        <div class="summary-row"><label>Night:</label><input type="number" id="sum_coachBN"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SECTION 7: Signature CLI (compact, right-aligned, no border) ── -->
+        <div class="sig-section">
+            <div class="sig-right-wrap">
+                <div class="sig-card">
+                    <h3>CLI Name &amp; HQ</h3>
+                    <div class="sig-fields-inline">
+                        <div class="info-field" style="flex:1 1 100%;">
+                            <label>CLI Name:</label>
+                            <select id="sig_cliName" onchange="syncSigFromSelect()">
+                                <option value="">— Select CLI Name —</option>
+                                <option>AMIT KUMAR BANKURE/CLI/BYT</option>
+                                <option>A K REDDY/CLI/BIA</option><option>A.R.TARAM/CLI/BIA</option>
+                                <option>ABDUL MOIN KHAN/CLI/BIA</option><option>AKHILESH KUMAR/CLI/BIA</option>
+                                <option>ANANT PRAKASH SHRIVASTAVA/CLI/BIA</option><option>ANIL KUMAR/CLI/BIA</option>
+                                <option>ANKIT RAM KANT/CLI/BIA</option><option>AVON KUMAR SAHU/CLI/R</option>
+                                <option>ASHISH WANJARI/CLI/BYT</option><option>B B KUSHWAHA/CLI/BIA</option>
+                                <option>B K HARMUKH/CLI/BIA</option><option>B. K. SAHA/CLI/BIA</option>
+                                <option>B.K.SONI/CLI/BIA</option><option>BHARAT SINGH ATBHAIYYA/CLI/R</option>
+                                <option>BHOLI CHAUDHARY/CLI/R</option><option>BIKRAMJIT KANRAR/CLI/BIA</option>
+                                <option>BINOD KUMAR RAM/CLI/R</option><option>DEEPANNITA PUNTAMBEKAR/CLI/BIA</option>
+                                <option>DILLI RAO/CLI/BYT</option><option>G. C. BISWAS/CLI/R</option>
+                                <option>G. V. R. K. MADHU/CLI/BIA</option><option>GIRDHARI LAL/CLI/R</option>
+                                <option>JAISHANKAR SHARMA/CLI/BIA</option><option>JITENDRA KUMAR MISHRA/CLI/BYT</option>
+                                <option>K P LAHARE/CLI/R</option><option>K P HIRWANI/CLI/BYT</option>
+                                <option>K. K. SAHU/CLI/BIA</option><option>KHUSAL SINGH/CLI/DRZ</option>
+                                <option>MAHESHWAR/CLI/BIA</option><option>MANOJ KUMAR SAO/CLI/R</option>
+                                <option>MANSUKH LAL CHANDRAKAR/CLI/R</option><option>MOHIT KUMAR SWARNKAR/CLI/BIA</option>
+                                <option>N. R. KARPAL/CLI/BIA</option><option>N.K. BHOI/CLI/R</option>
+                                <option>NITIN KUKDE/CLI/BYT</option><option>NIRMAL KUMAR/CLI/BYT</option>
+                                <option>P.K. PATEL/CLI/BIA</option><option>PANKAJ KUMAR SINGH/CLI/BIA</option>
+                                <option>PAWAN KUMAR SINGH/CLI/BIA</option><option>PALAK RAM ALENDRA/CLI/DRZ</option>
+                                <option>RAJENDRA KUMAR/CLI/BIA</option><option>RAJESH KUMAR DESHMUKH/CLI/R</option>
+                                <option>RAJNEESH BENERJEE/CLI/BIA</option><option>RANJEET SINGH/CLI/BYT</option>
+                                <option>RAKESH KUMAR KOSTA/CLI/DRZ</option><option>S K GAUTAM/CLI/BIA</option>
+                                <option>S S HUSSAIN/CLI/BIA</option><option>S. C. RAI/CLI/BIA</option>
+                                <option>S. K. SINGH/CLI/BIA</option><option>S. L. SONI/CLI/R</option>
+                                <option>SANJAY KUMAR ROY/CLI/BIA</option><option>SANJAY SINGH/CLI/BYT</option>
+                                <option>SANJEEV KUMAR SHARMA/CLI/BIA</option><option>SANTOSH KUAMAR PATKAR/CLI/BIA</option>
+                                <option>SHAILENDRA SINGH/CLI/BIA</option><option>SUNDEEP KUMAR SHARMA/CLI/BIA</option>
+                                <option>SUNIL KUMAR DEWANGAN/CLI/BIA</option><option>SANAT KUMAR SAHU/CLI/DRZ</option>
+                                <option>V.K. BHAGAT/CLI/R</option><option>VIJAY KUMAR ARYA/CLI/BIA</option>
+                                <option>VIKAS SHENDE/CLI/BIA</option><option>VINAY KUMAR VINCHURE/CLI/BIA</option>
+                                <option>VINAY PANTAWANE/CLI/BIA</option><option>Y. RAMU/CLI/BIA</option>
+                                <option>YOGESH KUMAR MIHAULIA/CLI/BIA</option><option>OTHERS</option>
+                            </select>
+                        </div>
+                        <div class="info-field">
+                            <label>HQ:</label>
+                            <input type="text" id="sig_hq">
+                        </div>
+                        <div class="info-field">
+                            <label>Date:</label>
+                            <input type="date" id="sig_date">
+                        </div>
+                        <div class="info-field" style="flex:1 1 100%;">
+                            <label>Upload Signature:</label>
+                            <input type="file" id="sigFile" accept="image/*" onchange="previewSig(event,'sigPreview','sigImg')">
+                            <div id="sigPreview" style="display:none;margin-top:6px;text-align:center;">
+                                <img id="sigImg" alt="Signature" style="max-width:180px;max-height:60px;border:2px solid #4a90e2;border-radius:5px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <input type="file" id="draftFileInput" accept=".json" onchange="handleDraftUpload(event)" style="display:none;">
+
+        <div id="message1" class="message"></div>
+        <div class="button-group">
+            <button class="save-draft-btn" onclick="saveDraft()">💾 Save Draft</button>
+            <button class="upload-draft-btn" onclick="document.getElementById('draftFileInput').click()">📂 Load Draft</button>
+            <button class="next-btn" onclick="switchPage(2)">Next Page ▶</button>
+            <button class="submit-btn" onclick="submitToGoogleSheets()">✅ Submit to Google Sheets</button>
+            <button class="pdf-btn" onclick="generatePDF()">📄 Generate PDF — 2 Pages (Portrait A4)</button>
+        </div>
+
+    </div>
+    </div><!-- /page1 -->
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE 2 — ANNEXURE II
+    ══════════════════════════════════════════════════ -->
+    <div id="page2" class="page-content">
+    <div class="form-container">
+
+        <!-- ── SECTION: Annexure II Header ── -->
+        <div class="info-section">
+            <div class="info-fields">
+                <div class="info-field wide">
+                    <label>Name of CLI:</label>
+                    <input type="text" id="a2_cliName" readonly>
+                </div>
+                <div class="info-field">
+                    <label>HQ:</label>
+                    <input type="text" id="a2_hq" readonly>
+                </div>
+                <div class="info-field">
+                    <label>Month:</label>
+                    <input type="text" id="a2_month" readonly>
+                </div>
+                <div class="info-field">
+                    <label>Annexure:</label>
+                    <input type="text" value="ANNEXURE-II" readonly style="background:#e8f0fe;">
+                </div>
+            </div>
+            <p style="font-size:11px;color:#666;margin-top:6px;"><em>* CLI Name, HQ and Month are auto-filled from Page 1.</em></p>
+        </div>
+
+        <div class="two-col">
+            <!-- ── SECTION: Ambush Checking Table ── -->
+            <div class="info-section">
+                <h2>Ambush Checking Summary</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:35px;">SN</th>
+                                <th style="min-width:180px;">Type of Ambush Inspection</th>
+                                <th style="width:80px;">No. of Ambush</th>
+                                <th style="width:110px;">Abnormalities Found</th>
+                                <th style="width:100px;">Action Taken</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ambushBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top:8px;background:#fff3cd;border:1px solid #ffc107;border-radius:5px;padding:8px;">
+                    <strong style="font-size:11px;">Grand Total:</strong>
+                    <input type="number" id="ambushGrandTotal" style="width:70px;margin-left:10px;text-align:center;border:1px solid #ccc;border-radius:4px;padding:4px;font-size:12px;">
+                </div>
+            </div>
+
+            <!-- ── SECTION: End-to-End Beats ── -->
+            <div class="info-section">
+                <h2>End-to-End Beats Conducted</h2>
+                <div class="table-wrapper">
+                    <table id="beatTable">
+                        <thead>
+                            <tr>
+                                <th style="width:35px;">Date</th>
+                                <th style="min-width:140px;">Name of LP</th>
+                                <th style="width:70px;">Loco No.</th>
+                                <th style="width:80px;">Train No.</th>
+                                <th style="width:60px;">From</th>
+                                <th style="width:60px;">To</th>
+                                <th style="width:120px;">Abnormality Noticed</th>
+                                <th style="width:60px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="beatBody">
+                        </tbody>
+                    </table>
+                </div>
+                <button class="add-row-btn" onclick="addBeatRow()">➕ Add Beat</button>
+            </div>
+        </div>
+
+        <!-- ── SECTION: SPM & CVVRS Detail ── -->
+        <div class="info-section">
+            <h2>SPM &amp; CVVRS Detail</h2>
+            <div class="table-wrapper">
+                <table id="spmDetailTable">
+                    <thead>
+                        <tr>
+                            <th style="width:50px;">Date</th>
+                            <th style="width:80px;">Name of LP / HQ</th>
+                            <th style="width:70px;">Loco No.</th>
+                            <th style="width:80px;">Train No.</th>
+                            <th style="width:60px;">From</th>
+                            <th style="width:60px;">To</th>
+                            <th style="width:70px;">Type</th>
+                            <th style="width:140px;">Abnormality Noticed</th>
+                            <th style="width:60px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="spmDetailBody">
+                    </tbody>
+                </table>
+            </div>
+            <button class="add-row-btn" onclick="addSPMRow()">➕ Add SPM/CVVRS Entry</button>
+            <!-- Hidden legacy fields for data compatibility -->
+            <input type="hidden" id="spm_count"><input type="hidden" id="spm_remark">
+            <input type="hidden" id="cvvrs_count"><input type="hidden" id="cvvrs_remark">
+            <input type="hidden" id="alp_detail"><input type="hidden" id="alp_remark">
+            <input type="hidden" id="shunter_count"><input type="hidden" id="shunter_remark">
+            <div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;align-items:center;background:#e8f4fd;border:1px solid #b3d9ff;border-radius:7px;padding:10px 16px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <label style="font-size:12px;font-weight:bold;color:#1a237e;white-space:nowrap;">📊 SPM Count:</label>
+                    <input type="number" id="spmRowCount" readonly value="0" style="width:70px;text-align:center;background:#fff3cd;border:2px solid #f0a500;border-radius:5px;font-weight:bold;font-size:13px;padding:5px;">
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <label style="font-size:12px;font-weight:bold;color:#1a237e;white-space:nowrap;">📊 CVVRS Count:</label>
+                    <input type="number" id="cvvrsRowCount" readonly value="0" style="width:70px;text-align:center;background:#d4edda;border:2px solid #28a745;border-radius:5px;font-weight:bold;font-size:13px;padding:5px;">
+                </div>
+                <span style="font-size:11px;color:#666;font-style:italic;">* Auto-counted from TYPE column above</span>
+            </div>
+        </div>
+
+        <!-- ── Signature Page 2 (compact, right-aligned, no border) ── -->
+        <div class="sig-section">
+            <div class="sig-right-wrap">
+                <div class="sig-card">
+                    <h3>CLI Signature</h3>
+                    <div class="sig-fields-inline">
+                        <div class="info-field" style="flex:1 1 100%;">
+                            <label>Name of CLI:</label>
+                            <select id="a2_sigName">
+                                <option value="">— Select CLI Name —</option>
+                                <option>AMIT KUMAR BANKURE/CLI/BYT</option>
+                               <option value="A K REDDY/CLI/R">
+                                <option value="A.R.TARAM/CLI/BIA">
+                                <option value="ABDUL MOIN KHAN/CLI/BIA">
+                                <option value="AKHILESH KUMAR/CLI/BIA">
+                                <option value="AMIT KUMAR BANKURE/CLI/BYT">
+                                <option value="ANANT PRAKASH SHRIVASTAVA/CLI/BIA">
+                                <option value="ANIL KUMAR/CLI/BIA">
+                                <option value="ANKIT RAM KANT/CLI/BIA">
+                                <option value="AVON KUMAR SAHU/CLI/R">
+                                    <option value="ASHISH WANJARI/CLI/BYT"></option>
+                                <option value="B B KUSHWAHA/CLI/BIA">
+                                <option value="B K HARMUKH/CLI/BIA">
+                                <option value="B. K. SAHA/CLI/BIA">
+                                <option value="B.K.SONI/CLI/BIA">
+                                <option value="BHARAT SINGH ATBHAIYYA/CLI/R">
+                                <option value="BHOLI CHAUDHARY/CLI/R">
+                                <option value="BIKRAMJIT KANRAR/CLI/BIA">
+                                     <option value="BINOD KUMAR RAM/CLI/R"></option>
+                                <option value="CLI NAME/CLI/BIA">
+                                <option value="DEEPANNITA PUNTAMBEKAR/CLI/BIA">
+                                      <option value="DILLI RAO/CLI/BYT"></option>
+                                <option value="G. C. BISWAS/CLI/R">
+                                <option value="G. V. R. K. MADHU/CLI/BIA">
+                                <option value="GIRDHARI LAL/CLI/R">
+                                <option value="JAISHANKAR SHARMA/CLI/BIA">
+                                     <option value="JITENDRA KUMAR MISHRA/CLI/BYT"></option>
+                                <option value="K P LAHARE/CLI/R">
+                                    <option value="K P HIRWANI/CLI/BYT"></option>
+                                <option value="K. K. SAHU/CLI/BIA">
+                                <option value="KHUSAL SINGH/CLI/DRZ">
+                                <option value="MAHESHWAR/CLI/BIA">
+                                <option value="MANOJ KUMAR SAO/CLI/R">
+                                <option value="MANSUKH LAL CHANDRAKAR/CLI/R">
+                                <option value="MOHIT KUMAR SWARNKAR/CLI/BIA">
+                                <option value="N. R. KARPAL/CLI/BIA">
+                                <option value="N.K. BHOI/CLI/R">
+                                        <option value="NITIN KUKDE/CLI/BYT"></option>
+                                    <option value="NIRMAL KUMAR/CLI/BYT"></option>
+                                <option value="P.K. PATEL/CLI/BIA">
+                                <option value="PANKAJ KUMAR SINGH/CLI/BIA">
+                                <option value="PAWAN KUMAR SINGH/CLI/BIA">
+                                      <option value="PURAN LAL PATEL/CLI/BYT"></option>
+                                <option value="RAJENDRA KUMAR/CLI/BIA">
+                                       <option value="PALAK RAM ALENDRA/CLI/DRZ"></option>
+                                <option value="RAJESH KUMAR DESHMUKH/CLI/R">
+                                <option value="RAJNEESH BENERJEE/CLI/BIA">
+                                     <option value="RANJEET SINGH/CLI/BYT"></option>
+                                     <option value="RAKESH KUMAR KOSTA/CLI/DRZ"></option>
+                                <option value="S K GAUTAM/CLI/BIA">
+                                <option value="S S HUSSAIN/CLI/BIA">
+                                <option value="S. C. RAI/CLI/BIA">
+                                <option value="S. K. SINGH/CLI/BIA">
+                                <option value="S. L. SONI/CLI/R">
+                                <option value="SANJAY KUMAR ROY/CLI/BIA">
+                                      <option value="SANJAY SINGH/CLI/BYT"></option>
+                                <option value="SANJEEV KUMAR SHARMA/CLI/BIA">
+                                     <option value="SANTOSH KUAMAR PATKAR/CLI/BIA"></option>
+                                <option value="SHAILENDRA SINGH/CLI/BIA">
+                                <option value="SUNDEEP KUMAR SHARMA/CLI/BIA">
+                                <option value="SUNIL KUMAR DEWANGAN/CLI/BIA">
+                                      <option value="SANAT KUMAR SAHU/CLI/DRZ"></option>
+                                <option value="TEST ID/CLI/BIA">
+                                <option value="V.K. BHAGAT/CLI/R">
+                                <option value="VIJAY KUMAR ARYA/CLI/BIA">
+                                <option value="VIKAS SHENDE/CLI/BIA">
+                                <option value="VINAY KUMAR VINCHURE/CLI/BIA">
+                                <option value="VINAY PANTAWANE/CLI/BIA">
+                                <option value="Y. RAMU/CLI/BIA">
+                                     <option value="YOGESH KUMAR MIHAULIA/CLI/BIA"></option>
+                                <option value="OTHERS">
+                                      <option value="OTHERS"></option>
+
+
+
+
+
+
+
+
+
+                                <option value="A K REDDY/CLI/BIA">A K REDDY/CLI/R</option>
+                                <option value="A.R.TARAM/CLI/BIA">A.R. TARAM/CLI/BIA</option>
+                                <option value="ABDUL MOIN KHAN/CLI/BIA">ABDUL MOIN KHAN/CLI/BIA</option>
+                                <option value="AKHILESH KUMAR/CLI/BIA">AKHILESH KUMAR/CLI/BIA</option>
+                                <option value="AMIT KUMAR BANKURE/CLI/BYT">AMIT KUMAR BANKURE/CLI/BYT</option>
+                                <option value="ANANT PRAKASH SHRIVASTAVA/CLI/BIA">ANANT PRAKASH SHRIVASTAVA/CLI/BIA</option>
+                                <option value="ANIL KUMAR/CLI/BIA">ANIL KUMAR/CLI/BIA</option>
+                                <option value="ANKIT RAM KANT/CLI/BIA">ANKIT RAM KANT/CLI/BIA</option>
+                                <option value="AVON KUMAR SAHU/CLI/R">AVON KUMAR SAHU/CLI/R</option>
+                                <option value="ASHISH WANJARI/CLI/BYT">ASHISH WANJARI/CLI/BYT</option>
+                                <option value="B B KUSHWAHA/CLI/BIA">B B KUSHWAHA/CLI/BIA</option>
+                                <option value="B K HARMUKH/CLI/BIA">B K HARMUKH/CLI/BIA</option>
+                                <option value="B. K. SAHA/CLI/BIA">B. K. SAHA/CLI/BIA</option>
+                                <option value="B.K.SONI/CLI/BIA">B.K.SONI/CLI/BIA</option>
+                                <option value="BHARAT SINGH ATBHAIYYA/CLI/R">BHARAT SINGH ATBHAIYYA/CLI/R</option>
+                                <option value="BHOLI CHAUDHARY/CLI/R">BHOLI CHAUDHARY/CLI/R</option>
+                                <option value="BIKRAMJIT KANRAR/CLI/BIA">BIKRAMJIT KANRAR/CLI/BIA</option>
+                                <option value="BINOD KUMAR RAM/CLI/R">BINOD KUMAR RAM/CLI/R</option>
+                                <option value="CLI NAME/CLI/BIA">CLI NAME/CLI/BIA</option>
+                                <option value="DEEPANNITA PUNTAMBEKAR/CLI/BIA">DEEPANNITA PUNTAMBEKAR/CLI/BIA</option>
+                                <option value="DILLI RAO/CLI/BYT">DILLI RAO/CLI/BYT</option>
+                                <option value="G. C. BISWAS/CLI/R">G. C. BISWAS/CLI/R</option>
+                                <option value="G. V. R. K. MADHU/CLI/BIA">G. V. R. K. MADHU/CLI/BIA</option>
+                                <option value="GIRDHARI LAL/CLI/R">GIRDHARI LAL/CLI/R</option>
+                                <option value="JAISHANKAR SHARMA/CLI/BIA">JAISHANKAR SHARMA/CLI/BIA</option>
+                                <option value="JITENDRA KUMAR MISHRA/CLI/BYT">JITENDRA KUMAR MISHRA/CLI/BYT</option>
+                                <option value="K P LAHARE/CLI/R">K P LAHRE/CLI/BIA</option>
+                                <option value="K P HIRWANI/CLI/BYT">K P HIRWANI/CLI/R</option>
+                                <option value="K. K. SAHU/CLI/BIA">K. K. SAHU/CLI/BIA</option>
+                                <option value="KHUSAL SINGH/CLI/DRZ">KHUSAL SINGH/CLI/DRZ</option>
+                                <option value="MAHESHWAR/CLI/BIA">MAHESHWAR/CLI/BIA</option>
+                                <option value="MANOJ KUMAR SAO/CLI/R">MANOJ KUMAR SAO/CLI/R</option>
+                                <option value="MANSUKH LAL CHANDRAKAR/CLI/R">MANSUKH LAL CHANDRAKAR/CLI/R</option>
+                                <option value="MOHIT KUMAR SWARNKAR/CLI/BIA">MOHIT KUMAR SWARNKAR/CLI/BIA</option>
+                                <option value="N. R. KARPAL/CLI/BIA">N. R. KARPAL/CLI/BIA</option>
+                                <option value="N.K. BHOI/CLI/R">N.K. BHOI/CLI/R</option>
+                                <option value="NITIN KUKDE/CLI/BYT">NITIN KUKDE/CLI/BYT</option>
+                                <option value="NIRMAL KUMAR/CLI/BYT">NIRMAL KUMAR/CLI/BYT</option>
+                                <option value="P.K. PATEL/CLI/BIA">P.K. PATEL/CLI/BIA</option>
+                                <option value="PANKAJ KUMAR SINGH/CLI/BIA">PANKAJ KUMAR SINGH/CLI/BIA</option>
+                                <option value="PAWAN KUMAR SINGH/CLI/BIA">PAWAN KUMAR SINGH/CLI/BIA
+                                <option value="PURAN LAL PATEL/CLI/BYT">A.R. TARAM/CLI/BIA</option>
+                                <option value="RAJENDRA KUMAR/CLI/BIA">RAJENDRA KUMAR/CLI/BIA</option>
+                                <option value="PALAK RAM ALENDRA/CLI/DRZ">PALAK RAM ALENDRA/CLI/DRZ</option>
+                                <option value="RAJESH KUMAR DESHMUKH/CLI/R">RAJESH KUMAR DESHMUKH/CLI/R</option>
+                                <option value="RAJNEESH BENERJEE/CLI/BIA">RAJNEESH BENERJEE/CLI/BIA</option>
+                                <option value="RANJEET SINGH/CLI/BYT">RANJEET SINGH/CLI/BYT</option>
+                                <option value="RAKESH KUMAR KOSTA/CLI/DRZ">RAKESH KUMAR KOSTA/CLI/DRZ</option>
+                                <option value="RAJESH KUMAR DESHMUKH/CLI/R/CLI/DRZ">RAJESH KUMAR DESHMUKH/CLI/R</option>
+                                <option value="S K GAUTAM/CLI/BIA">S K GAUTAM/CLI/BIA</option>
+                                <option value="S S HUSSAIN/CLI/BIA">S S HUSSAIN/CLI/BIA</option>
+                                <option value="S. C. RAI/CLI/BIA">S. C. RAI/CLI/BIA</option>
+                                <option value="S. K. SINGH/CLI/BIA">S. K. SINGH/CLI/BIA</option>
+                                <option value="S. L. SONI/CLI/R">S. L. SONI/CLI/R</option>
+                                <option value="SANJAY KUMAR ROY/CLI/BIA">SANJAY KUMAR ROY/CLI/BIA</option>
+                                <option value="SANJAY SINGH/CLI/BYT">SANJAY SINGH/CLI/BYT</option>
+                                <option value="SANJEEV KUMAR SHARMA/CLI/BIA">SANJEEV KUMAR SHARMA/CLI/BIA</option>
+                                <option value="SANTOSH KUAMAR PATKAR/CLI/BIA">SANTOSH KUAMAR PATKAR/CLI/BIA</option>
+                                <option value="SHAILENDRA SINGH/CLI/BIA">SHAILENDRA SINGH/CLI/BIA</option>
+                                <option value="SUNDEEP KUMAR SHARMA/CLI/BIA">SUNDEEP KUMAR SHARMA/CLI/BIA</option>
+                                <option value="SUNIL KUMAR DEWANGAN/CLI/BIA">SUNIL KUMAR DEWANGAN/CLI/BIA</option>
+                                <option value="SANAT KUMAR SAHU/CLI/DRZ">SANAT KUMAR SAHU/CLI/DRZ</option>
+                                <option value="TEST ID/CLI/BIA">TEST ID/CLI/BIA</option>
+                                <option value="V.K. BHAGAT/CLI/R">V.K. BHAGAT/CLI/R</option>
+                                <option value="VIJAY KUMAR ARYA/CLI/BIA">VIJAY KUMAR ARYA/CLI/BIA</option>
+                                <option value="VIKAS SHENDE/CLI/BIA">VIKAS SHENDE/CLI/BIA</option>
+                                <option value="VINAY KUMAR VINCHURE/CLI/BIA">VINAY KUMAR VINCHURE/CLI/BIA</option>
+                                <option value="VINAY PANTAWANE/CLI/BIA">VINAY PANTAWANE/CLI/BIA</option>
+                                <option value="Y. RAMU/CLI/BIA">Y. RAMU/CLI/BIA</option>
+                                <option value="YOGESH KUMAR MIHAULIA/CLI/BIA">YOGESH KUMAR MIHAULIA/CLI/BIA</option>
+                                <option value="OTHERS">OTHERS</option>
+                            </select>
+                        </div>
+                        <div class="info-field">
+                            <label>Date:</label>
+                            <input type="date" id="a2_sigDate">
+                        </div>
+                        <div class="info-field" style="flex:1 1 100%;">
+                            <label>Upload Signature:</label>
+                            <input type="file" id="a2_sigFile" accept="image/*" onchange="previewSig(event,'a2SigPreview','a2SigImg')">
+                            <div id="a2SigPreview" style="display:none;margin-top:6px;text-align:center;">
+                                <img id="a2SigImg" alt="Signature" style="max-width:180px;max-height:60px;border:2px solid #4a90e2;border-radius:5px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="message2" class="message"></div>
+        <div class="button-group">
+            <button class="save-draft-btn" onclick="saveDraft()">💾 Save Draft</button>
+            <button class="next-btn" onclick="switchPage(1)">◀ Back to Page 1</button>
+            <button class="submit-btn" onclick="submitToGoogleSheets()">✅ Submit to Google Sheets</button>
+            <button class="pdf-btn" onclick="generatePDF()">📄 Generate PDF — 2 Pages (Portrait A4)</button>
+        </div>
+
+    </div>
+    </div><!-- /page2 -->
+
+</div><!-- /container -->
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// GOOGLE SHEETS INTEGRATION
+// Steps to connect:
+//  1. Open your Google Sheet:
+//     https://docs.google.com/spreadsheets/d/18kXtkmzgQVjB2rNMTIFl0UCgO9hzxT8qVbhYldNUg_A/edit
+//  2. Click Extensions → Apps Script
+//  3. Delete any existing code, paste the doPost() script below, then Save & Deploy
+//     as Web App (Execute as: Me, Access: Anyone). Copy the deployment URL.
+//  4. Replace GOOGLE_SHEET_URL below with that deployment URL.
+//
+// ── APPS SCRIPT TO PASTE ──────────────────────────────────────────────────
+// function doPost(e) {
+//   var sheet = SpreadsheetApp.openById('18kXtkmzgQVjB2rNMTIFl0UCgO9hzxT8qVbhYldNUg_A').getActiveSheet();
+//   var data = JSON.parse(e.postData.contents);
+//   if (sheet.getLastRow() === 0) {
+//     sheet.appendRow(Object.keys(data));  // header row on first submission
+//   }
+//   sheet.appendRow(Object.values(data));
+//   return ContentService.createTextOutput(JSON.stringify({status:'OK'}))
+//     .setMimeType(ContentService.MimeType.JSON);
+// }
+// ─────────────────────────────────────────────────────────────────────────────
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzNGVClpUmNzWloybfvRiNCz_1xAbwjbAxWalIragkzqU6CMTE6tITM-NJm__49QeKn/exec';
+
+const AMBUSH_TYPES = [
+    'Auto Section Ambush Done','BA Ambush Done','Crew Booking Lobby Ambush Done',
+    'Running Room Ambush Done','Speed Gun Ambush Done','NRT/Stable Load Ambush Done',
+    'RS Valve Checking','Continuity','BPT & BFT','Caution Highlighted',
+    'Corridor &/Under Truck Inspection','Line Box/Bag Pack Before Arrival',
+    'Look Back','LRD','Power Car','Shunting','Signal Call Out','Signal Location Book',
+    'Speed Call Out','Station & Yard All Right Exchange','Tools Check','Whistle Ambush',
+    'CUG Phone Use While On Duty','FSD/Speed Check','Stable Load Ambush','Brake Van Ambush',
+];
+
+// ── 15 empty LP rows by default ──
+function buildLPTable() {
+    const tbody = document.getElementById('lpBody');
+    for(let i = 1; i <= 15; i++){
+        tbody.appendChild(createLPRow(i, {}));
+    }
+}
+
+function createLPRow(i, r) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>${i}</td>
+        <td><select class="lp-grade" style="width:60px;">
+            <option value="">-</option>
+            <option${r.grade==='A'?' selected':''}>A</option>
+            <option${r.grade==='B'?' selected':''}>B</option>
+            <option${r.grade==='C'?' selected':''}>C</option>
+        </select></td>
+        <td><input type="text" class="lp-name" value="${r.name||''}" style="min-width:140px;"></td>
+        <td><input type="text" class="lp-fp" value="${r.fpDate||''}"></td>
+        <td><input type="text" class="lp-lobby" value="${r.lobbyCounDate||''}"></td>
+        <td><input type="text" class="lp-alpname" value="${r.alpName||''}" style="min-width:150px;"></td>
+        <td><input type="text" class="lp-alpfp" value="${r.alpFP||''}"></td>
+        <td><input type="text" class="lp-alplobby" value="${r.alpLobby||''}"></td>
+        <td><button onclick="deleteRow(this)" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">✕</button></td>
+    `;
+    return tr;
+}
+
+function addLPRow() {
+    const tbody = document.getElementById('lpBody');
+    const i = tbody.rows.length + 1;
+    tbody.appendChild(createLPRow(i, {}));
+}
+
+function buildAmbushTable() {
+    const tbody = document.getElementById('ambushBody');
+    AMBUSH_TYPES.forEach((type, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${i+1}</td>
+            <td style="text-align:left;">${type}</td>
+            <td><input type="text" class="amb-count" style="width:60px;text-align:center;" oninput="calcAmbushTotal()"></td>
+            <td><input type="text" class="amb-abnorm" style="width:90px;"></td>
+            <td><input type="text" class="amb-action" style="width:80px;"></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function calcAmbushTotal() {
+    let total = 0;
+    document.querySelectorAll('.amb-count').forEach(inp => {
+        const v = parseInt(inp.value, 10);
+        if (!isNaN(v)) total += v;
+    });
+    document.getElementById('ambushGrandTotal').value = total;
+}
+
+function buildBeatTable() {
+    const tbody = document.getElementById('beatBody');
+    for(let i=0;i<15;i++) tbody.appendChild(createBeatRow({}));
+}
+
+function createBeatRow(r) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" class="beat-date" value="${r.date||''}" style="width:38px;text-align:center;"></td>
+        <td><input type="text" class="beat-lp" value="${r.lp||''}" style="min-width:120px;"></td>
+        <td><input type="text" class="beat-loco" value="${r.loco||''}" style="width:60px;"></td>
+        <td><input type="text" class="beat-train" value="${r.train||''}" style="width:70px;"></td>
+        <td><input type="text" class="beat-from" value="${r.from||''}" style="width:50px;"></td>
+        <td><input type="text" class="beat-to" value="${r.to||''}" style="width:50px;"></td>
+        <td><input type="text" class="beat-abnorm" value="${r.abnormality||''}" style="width:100px;"></td>
+        <td><button onclick="deleteRow(this)" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">✕</button></td>
+    `;
+    return tr;
+}
+
+function addBeatRow() {
+    document.getElementById('beatBody').appendChild(createBeatRow({}));
+}
+
+function buildSPMTable() {
+    const tbody = document.getElementById('spmDetailBody');
+    for(let i=0;i<20;i++) tbody.appendChild(createSPMRow({}));
+}
+
+function createSPMRow(r) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" class="spm-date" value="${r.date||''}" style="width:45px;text-align:center;"></td>
+        <td><input type="text" class="spm-lp" value="${r.lp||''}" style="min-width:140px;"></td>
+        <td><input type="text" class="spm-loco" value="${r.loco||''}" style="width:60px;"></td>
+        <td><input type="text" class="spm-train" value="${r.train||''}" style="width:70px;"></td>
+        <td><input type="text" class="spm-from" value="${r.from||''}" style="width:50px;"></td>
+        <td><input type="text" class="spm-to" value="${r.to||''}" style="width:50px;"></td>
+        <td><select class="spm-type" style="width:70px;" onchange="calcSPMCounts()">
+            <option value="">-</option>
+            <option${r.type==='SPM'?' selected':''} value="SPM">SPM</option>
+            <option${r.type==='CVVRS'?' selected':''} value="CVVRS">CVVRS</option>
+        </select></td>
+        <td><input type="text" class="spm-abnorm" value="${r.abnormality||''}" style="width:120px;"></td>
+        <td><button onclick="deleteRow(this);calcSPMCounts();" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">✕</button></td>
+    `;
+    return tr;
+}
+
+function addSPMRow() {
+    document.getElementById('spmDetailBody').appendChild(createSPMRow({}));
+}
+
+function calcSPMCounts() {
+    let spmC = 0, cvvrsC = 0;
+    document.querySelectorAll('.spm-type').forEach(sel => {
+        if(sel.value === 'SPM') spmC++;
+        else if(sel.value === 'CVVRS') cvvrsC++;
+    });
+    document.getElementById('spmRowCount').value = spmC;
+    document.getElementById('cvvrsRowCount').value = cvvrsC;
+}
+
+function buildActivityTable() {
+    const tbody = document.getElementById('actBody');
+    for(let i=0;i<5;i++) tbody.appendChild(createActivityRow(i+1, {}));
+}
+
+function createActivityRow(i, r) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>${i}</td>
+        <td><input type="text" class="act-desc" value="${r.desc||''}" style="min-width:180px;"></td>
+        <td><input type="text" class="act-date" value="${r.date||''}" style="width:90px;"></td>
+        <td><input type="text" class="act-place" value="${r.place||''}" style="min-width:110px;"></td>
+        <td><input type="text" class="act-remark" value="${r.remarks||''}" style="min-width:180px;"></td>
+        <td><button onclick="deleteRow(this)" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">✕</button></td>
+    `;
+    return tr;
+}
+
+function addActivityRow() {
+    const tbody = document.getElementById('actBody');
+    const i = tbody.rows.length + 1;
+    tbody.appendChild(createActivityRow(i, {}));
+}
+
+function buildDriveTable() {
+    const tbody = document.getElementById('driveBody');
+    for(let i=0;i<5;i++) tbody.appendChild(createDriveRow(i+1, {}));
+}
+
+function createDriveRow(i, r) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td>${i}</td>
+        <td><input type="text" class="drive-desc" value="${r.desc||''}" style="width:100%;min-width:0;"></td>
+        <td><select class="drive-status" style="width:90px;">
+            <option${r.status==='ONGOING'?' selected':''}>ONGOING</option>
+            <option${r.status==='COMPLETED'?' selected':''}>COMPLETED</option>
+            <option${r.status==='PLANNED'?' selected':''}>PLANNED</option>
+        </select></td>
+        <td><button onclick="deleteRow(this)" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">✕</button></td>
+    `;
+    return tr;
+}
+
+function addDriveRow() {
+    const tbody = document.getElementById('driveBody');
+    const i = tbody.rows.length + 1;
+    tbody.appendChild(createDriveRow(i, {}));
+}
+
+function deleteRow(btn) { btn.closest('tr').remove(); }
+
+// ═══════════════════════════════════════════════════════════
+//  PAGE NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function switchPage(n) {
+    document.querySelectorAll('.page-content').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('page'+n).classList.add('active');
+    document.getElementById('tab'+n).classList.add('active');
+    if(n===2) syncPage2Headers();
+}
+
+function syncPage2Headers() {
+    document.getElementById('a2_cliName').value = document.getElementById('cliName').value;
+    document.getElementById('a2_hq').value = document.getElementById('hq').value;
+    document.getElementById('a2_month').value = document.getElementById('monthYear').value;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COLLECT DATA
+// ═══════════════════════════════════════════════════════════
+function gv(id){ const el=document.getElementById(id); return el?el.value.trim():''; }
+
+function collectAllData() {
+    const lpRows = [];
+    document.querySelectorAll('#lpBody tr').forEach(tr => {
+        lpRows.push({
+            grade: tr.querySelector('.lp-grade')?.value||'',
+            name: tr.querySelector('.lp-name')?.value||'',
+            fpDate: tr.querySelector('.lp-fp')?.value||'',
+            lobbyCounDate: tr.querySelector('.lp-lobby')?.value||'',
+            alpName: tr.querySelector('.lp-alpname')?.value||'',
+            alpFP: tr.querySelector('.lp-alpfp')?.value||'',
+            alpLobby: tr.querySelector('.lp-alplobby')?.value||'',
+        });
+    });
+    const activities = [];
+    document.querySelectorAll('#actBody tr').forEach(tr => {
+        activities.push({
+            desc: tr.querySelector('.act-desc')?.value||'',
+            date: tr.querySelector('.act-date')?.value||'',
+            place: tr.querySelector('.act-place')?.value||'',
+            remarks: tr.querySelector('.act-remark')?.value||'',
+        });
+    });
+    const drives = [];
+    document.querySelectorAll('#driveBody tr').forEach(tr => {
+        drives.push({
+            desc: tr.querySelector('.drive-desc')?.value||'',
+            status: tr.querySelector('.drive-status')?.value||'',
+        });
+    });
+    const ambush = [];
+    document.querySelectorAll('#ambushBody tr').forEach((tr,i) => {
+        ambush.push({
+            type: AMBUSH_TYPES[i]||'',
+            count: tr.querySelector('.amb-count')?.value||'',
+            abnormality: tr.querySelector('.amb-abnorm')?.value||'',
+            action: tr.querySelector('.amb-action')?.value||'',
+        });
+    });
+    const beats = [];
+    document.querySelectorAll('#beatBody tr').forEach(tr => {
+        beats.push({
+            date: tr.querySelector('.beat-date')?.value||'',
+            lp: tr.querySelector('.beat-lp')?.value||'',
+            loco: tr.querySelector('.beat-loco')?.value||'',
+            train: tr.querySelector('.beat-train')?.value||'',
+            from: tr.querySelector('.beat-from')?.value||'',
+            to: tr.querySelector('.beat-to')?.value||'',
+            abnormality: tr.querySelector('.beat-abnorm')?.value||'',
+        });
+    });
+    const spmDetail = [];
+    document.querySelectorAll('#spmDetailBody tr').forEach(tr => {
+        spmDetail.push({
+            date: tr.querySelector('.spm-date')?.value||'',
+            lp: tr.querySelector('.spm-lp')?.value||'',
+            loco: tr.querySelector('.spm-loco')?.value||'',
+            train: tr.querySelector('.spm-train')?.value||'',
+            from: tr.querySelector('.spm-from')?.value||'',
+            to: tr.querySelector('.spm-to')?.value||'',
+            type: tr.querySelector('.spm-type')?.value||'',
+            abnormality: tr.querySelector('.spm-abnorm')?.value||'',
+        });
+    });
+    return {
+        cliName: gv('cliName'), hq: gv('hq'), month: gv('monthYear'),
+        submissionDate: gv('submissionDate'),
+        summary: {
+            lpAllottedTotal: gv('sum_lpAllottedTotal'), lpAllottedA: gv('sum_lpAllottedA'),
+            lpAllottedB: gv('sum_lpAllottedB'), lpAllottedC: gv('sum_lpAllottedC'),
+            lpFPITotal: gv('sum_lpFPITotal'), lpFPIA: gv('sum_lpFPIA'),
+            lpFPIB: gv('sum_lpFPIB'), lpFPIC: gv('sum_lpFPIC'),
+            nonAssignLP: gv('sum_nonAssignLP'), gradingChanged: gv('sum_gradingChanged'),
+            mailDay: gv('sum_mailDay'), mailNight: gv('sum_mailNight'), mailKM: gv('sum_mailKM'),
+            goodsDay: gv('sum_goodsDay'), goodsNight: gv('sum_goodsNight'), goodsKM: gv('sum_goodsKM'),
+            lpsMonitored: gv('sum_lpsMonitored'),
+            spmDone: gv('sum_spmDone'), cvvrsDone: gv('sum_cvvrsDone'),
+            overdueA: gv('sum_overdueA'), overdueB: gv('sum_overdueB'), overdueC: gv('sum_overdueC'),
+            overdueReason: gv('sum_overdueReason'),
+            lcDay: gv('sum_lcDay'), lcNight: gv('sum_lcNight'), lcKM: gv('sum_lcKM'),
+            stationInsp: gv('sum_stationInsp'), rrInsp: gv('sum_rrInsp'),
+            lobbyInsp: gv('sum_lobbyInsp'), ambushTotal: gv('sum_ambushTotal'),
+            derailment: gv('sum_derailment'), shunting: gv('sum_shunting'),
+            locoFailure: gv('sum_locoFailure'), signalPutBack: gv('sum_signalPutBack'),
+            cmsIrr: gv('sum_cmsIrr'), cmsAtten: gv('sum_cmsAtten'),
+            goodsBD: gv('sum_goodsBD'), goodsBN: gv('sum_goodsBN'),
+            coachBD: gv('sum_coachBD'), coachBN: gv('sum_coachBN'),
+            alpAllotted: gv('sum_alpAllotted'), alpFPI: gv('sum_alpFPI'),
+            alpCounselled: gv('sum_alpCounselled'), alpBalance: gv('sum_alpBalance'),
+            shunterAssigned: gv('sum_shunterAssigned'),
+        },
+        spm: { count: gv('spm_count'), remark: gv('spm_remark') },
+        cvvrs: { count: gv('cvvrs_count'), remark: gv('cvvrs_remark') },
+        alpDetail: gv('alp_detail'), shunterCount: gv('shunter_count'),
+        signature: { name: gv('sig_cliName'), hq: gv('sig_hq'), date: gv('sig_date') },
+        lpRows, activities, drives,
+        ambush, ambushGrandTotal: gv('ambushGrandTotal'),
+        beats, spmDetail,
+        a2Signature: { name: gv('a2_sigName'), date: gv('a2_sigDate') },
+    };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SUBMIT TO GOOGLE SHEETS
+// ═══════════════════════════════════════════════════════════
+async function submitToGoogleSheets() {
+    // ── Guard: already submitted ───────────────────────────
+    if (dataSubmitted) {
+        showMsg('⚠️ Data Already Submitted! You cannot submit again.', 'error');
+        return;
+    }
+
+    const data = collectAllData();
+
+    // ── Validation ────────────────────────────────────────────
+    if (!data.cliName) { showMsg('❌ Please select CLI Name before submitting.', 'error'); return; }
+    if (!data.hq)      { showMsg('❌ Please select HQ before submitting.', 'error'); return; }
+    if (!data.month)   { showMsg('❌ Please enter Month before submitting.', 'error'); return; }
+
+    if (GOOGLE_SHEET_URL.includes('YOUR_DEPLOYMENT_ID_HERE')) {
+        showMsg('⚠️ Google Sheet URL not set. See comments in code for setup instructions.', 'error');
+        return;
+    }
+
+    showMsg('⏳ Submitting to Google Sheets…', 'success');
+
+    // ── Build Ambush Summary columns (one column per ambush type) ──
+    const ambushCols = {};
+    data.ambush.forEach((a) => {
+        const key = 'AMB_' + a.type.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 40);
+        ambushCols[key + '_Count']       = a.count       || '';
+        ambushCols[key + '_Abnormality'] = a.abnormality || '';
+        ambushCols[key + '_Action']      = a.action      || '';
+    });
+
+    // ── SPM & CVVRS counts (auto-counted from the SPM/CVVRS detail table) ──
+    const spmCount   = document.getElementById('spmRowCount')?.value   || '0';
+    const cvvrsCount = document.getElementById('cvvrsRowCount')?.value || '0';
+
+    // ── Build the flat row to send to Google Sheets ───────────
+    const flatData = {
+        // ── Identity & Header ──────────────────────────────────
+        Timestamp          : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        CLI_Name           : data.cliName,
+        HQ                 : data.hq,
+        Month              : data.month,
+        Date_of_Submission : data.submissionDate,
+
+        // ── Summary — LP / ALP Statistics ─────────────────────
+        LP_Allotted_Total  : data.summary.lpAllottedTotal,
+        LP_Allotted_Cat_A  : data.summary.lpAllottedA,
+        LP_Allotted_Cat_B  : data.summary.lpAllottedB,
+        LP_Allotted_Cat_C  : data.summary.lpAllottedC,
+        LP_FPI_Total       : data.summary.lpFPITotal,
+        LP_FPI_Cat_A       : data.summary.lpFPIA,
+        LP_FPI_Cat_B       : data.summary.lpFPIB,
+        LP_FPI_Cat_C       : data.summary.lpFPIC,
+        Non_Assign_LP_Monitored : data.summary.nonAssignLP,
+        Grading_Changed    : data.summary.gradingChanged,
+        ALP_Allotted       : data.summary.alpAllotted,
+        ALP_FPI_Done       : data.summary.alpFPI,
+        ALP_Counselled     : data.summary.alpCounselled,
+        ALP_Balance        : data.summary.alpBalance,
+        LP_Shunter_Assigned: data.summary.shunterAssigned,
+
+        // ── Summary — Train Monitoring ─────────────────────────
+        Mail_Exp_Day       : data.summary.mailDay,
+        Mail_Exp_Night     : data.summary.mailNight,
+        Mail_Exp_KM        : data.summary.mailKM,
+        Goods_Train_Day    : data.summary.goodsDay,
+        Goods_Train_Night  : data.summary.goodsNight,
+        Goods_Train_KM     : data.summary.goodsKM,
+        LPS_Monitored      : data.summary.lpsMonitored,
+        SPM_Done_Summary   : data.summary.spmDone,
+        CVVRS_Done_Summary : data.summary.cvvrsDone,
+
+        // ── Summary — Overdue & Inspection ────────────────────
+        Overdue_Cat_A      : data.summary.overdueA,
+        Overdue_Cat_B      : data.summary.overdueB,
+        Overdue_Cat_C      : data.summary.overdueC,
+        Overdue_Reason     : data.summary.overdueReason,
+        Level_Crossing_Day : data.summary.lcDay,
+        Level_Crossing_Night: data.summary.lcNight,
+        Level_Crossing_KM  : data.summary.lcKM,
+        Station_Inspection : data.summary.stationInsp,
+        Running_Room_Insp  : data.summary.rrInsp,
+        Lobby_Inspection   : data.summary.lobbyInsp,
+        Ambush_Check_Total : data.summary.ambushTotal,
+        Derailment_Attended: data.summary.derailment,
+        Shunting_Monitoring: data.summary.shunting,
+        Loco_Failure_Attended: data.summary.locoFailure,
+        Signal_Put_Back    : data.summary.signalPutBack,
+        CMS_Irregularities : data.summary.cmsIrr,
+        CMS_Attentions     : data.summary.cmsAtten,
+
+        // ── Summary — Goods / Coaching Breakdown ──────────────
+        Goods_BD_Day       : data.summary.goodsBD,
+        Goods_BD_Night     : data.summary.goodsBN,
+        Coaching_BD_Day    : data.summary.coachBD,
+        Coaching_BD_Night  : data.summary.coachBN,
+
+        // ── Ambush Checking Summary (grand total) ─────────────
+        Ambush_Grand_Total : data.ambushGrandTotal,
+
+        // ── SPM & CVVRS Counts (auto-counted from detail table) ─
+        CVVRS_Count        : cvvrsCount,
+        SPM_Count          : spmCount,
+
+        // ── Individual Ambush rows (flattened) ────────────────
+        ...ambushCols,
+
+        // ── Detail tables as JSON strings ─────────────────────
+        LP_ALP_Monitoring_Rows : JSON.stringify(
+            data.lpRows.filter(r => r.name || r.alpName)
+        ),
+        Ambush_Detail_Rows     : JSON.stringify(
+            data.ambush.filter(a => a.count || a.abnormality)
+        ),
+        End_to_End_Beats       : JSON.stringify(
+            data.beats.filter(b => b.lp || b.date)
+        ),
+        SPM_CVVRS_Detail_Rows  : JSON.stringify(
+            data.spmDetail.filter(s => s.lp || s.date || s.type)
+        ),
+        Activities             : JSON.stringify(
+            data.activities.filter(a => a.desc)
+        ),
+        Special_Drives         : JSON.stringify(
+            data.drives.filter(d => d.desc)
+        ),
+    };
+
+    try {
+        await fetch(GOOGLE_SHEET_URL, {
+            method : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body   : JSON.stringify(flatData),
+            mode   : 'no-cors'   // required for Apps Script
+        });
+        // no-cors gives opaque response — treat reaching here as success
+        dataSubmitted = true;
+        showMsg('✅ Data submitted to Google Sheets successfully!', 'success');
+    } catch (err) {
+        console.error('Google Sheets submission error:', err);
+        showMsg('❌ Submission failed. Check your internet connection or Apps Script URL.', 'error');
+        saveDraft();
+    }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DRAFT SAVE / LOAD
+// ═══════════════════════════════════════════════════════════
+function saveDraft() {
+    const data = collectAllData();
+    const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'MCDO_MARCH_Draft_'+(new Date().toISOString().split('T')[0])+'.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showMsg('Draft saved!','success');
+}
+
+function handleDraftUpload(event) {
+    const file = event.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            const d = JSON.parse(e.target.result);
+            function sv(id,val){const el=document.getElementById(id);if(el&&val!==undefined)el.value=val||'';}
+            sv('cliName',d.cliName); sv('hq',d.hq); sv('monthYear',d.month);
+            sv('submissionDate',d.submissionDate);
+            if(d.summary){ Object.keys(d.summary).forEach(k=>{ sv('sum_'+k, d.summary[k]); }); }
+            sv('spm_count', d.spm?.count); sv('spm_remark', d.spm?.remark);
+            sv('cvvrs_count', d.cvvrs?.count); sv('cvvrs_remark', d.cvvrs?.remark);
+            sv('alp_detail', d.alpDetail); sv('shunter_count', d.shunterCount);
+            sv('sig_cliName', d.signature?.name); sv('sig_hq', d.signature?.hq);
+            sv('sig_date', d.signature?.date);
+            sv('ambushGrandTotal', d.ambushGrandTotal);
+            sv('a2_sigName', d.a2Signature?.name); sv('a2_sigDate', d.a2Signature?.date);
+            showMsg('Draft loaded successfully!','success');
+        } catch(err) { showMsg('Error loading draft file.','error'); }
+    };
+    reader.readAsText(file); event.target.value='';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PDF GENERATION — PORTRAIT A4 COMPACT — 2 PAGES
+//  Page 1 : Header + CLI Info + LP/ALP Table + Summary (4 cards)
+//           + Activities + Special Drives + Signature
+//  Page 2 : Ambush Table + Grand Total + Beats Table
+//           + SPM/CVVRS Detail + Signature
+// ═══════════════════════════════════════════════════════════
+function generatePDF() {
+    // ── Guard: must submit first ───────────────────────────
+    if (!dataSubmitted) {
+        showMsg('⚠️ Please Submit Data First before generating PDF!', 'error');
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p','mm','a4');
+    const pw = doc.internal.pageSize.getWidth();   // 210
+    const ph = doc.internal.pageSize.getHeight();  // 297
+    const mL = 4, mR = pw - 4;
+    const cW = mR - mL;                            // 202 mm usable
+    let y = 0;
+
+    // All text colours use black or near-black for maximum readability
+    const C = {
+        headerBg:[26,35,126], gold:[255,215,0],
+        cardBg:[212,220,218], cardTitle:[26,35,126],
+        summCardBg:[255,255,255], summCardTitleBg:[232,240,254],
+        tableHead:[26,35,126], tableAlt:[240,248,255],
+        tableBorder:[100,100,100],
+        gtBg:[255,243,205], gtBorder:[180,140,0],
+        sigBg:[212,220,218], fieldBorder:[100,100,100],
+        label:[0,0,0], white:[255,255,255], black:[0,0,0],
+    };
+
+    // sf — set font: all text rendered in black
+    function sf(bold,size,color){
+        doc.setFont(undefined,bold?'bold':'normal');
+        doc.setFontSize(size);
+        doc.setTextColor(0,0,0);   // ALWAYS BLACK
+    }
+
+    // Slim section bar — height 6 mm
+    function secBar(title,sx,sy,sw){
+        doc.setFillColor(...C.cardTitle);
+        doc.roundedRect(sx,sy,sw,6,0.8,0.8,'F');
+        doc.setFont(undefined,'bold'); doc.setFontSize(9); doc.setTextColor(255,255,255);
+        doc.text(title.toUpperCase(),sx+sw/2,sy+4.2,{align:'center'});
+        return sy+6.8;
+    }
+
+    // Compact field box — label in dark-grey, value in BLACK bold
+    function field(label,value,x,fy,w,h){
+        h=h||7.5;
+        doc.setFillColor(255,255,255); doc.setDrawColor(...C.fieldBorder); doc.setLineWidth(0.22);
+        doc.rect(x,fy,w,h);
+        doc.setFont(undefined,'bold'); doc.setFontSize(6.5); doc.setTextColor(60,60,60);
+        doc.text(label.toUpperCase(),x+1,fy+2.5);
+        doc.setFont(undefined,'bold'); doc.setFontSize(8); doc.setTextColor(0,0,0);
+        doc.text(String(value||''),x+1,fy+6.2);
+        return fy+h;
+    }
+
+    // Slim info strip — 4 fields in one row
+    function infoStrip(sx,sy,sw,ann){
+        const fw4=(sw-6)/4;
+        doc.setFillColor(...C.cardBg); doc.roundedRect(sx,sy,sw,8,1,1,'F');
+        [['CLI',gv('cliName')],['HQ',gv('hq')],['Month',gv('monthYear')],['Annexure',ann]].forEach((f,i)=>{
+            field(f[0],f[1],sx+1+i*(fw4+2),sy+0.3,fw4,7.5);
+        });
+        return sy+8.5;
+    }
+
+    // Page header
+    function pageHeader(label,pg){
+        if(pg===1){
+            doc.setFillColor(...C.headerBg); doc.rect(0,0,pw,19,'F');
+            doc.setDrawColor(...C.gold); doc.setLineWidth(0.7); doc.line(0,19,pw,19);
+            doc.setFont(undefined,'bold'); doc.setFontSize(11); doc.setTextColor(255,255,255);
+            doc.text('MONITORING DETAILS OF ASSIGNED LP, ALP & LPS',pw/2,7,{align:'center'});
+            doc.setFont(undefined,'bold'); doc.setFontSize(8); doc.setTextColor(...C.gold);
+            doc.text('MCDO – MARCH MONTHLY REPORT  |  RAIPUR DIVISION',pw/2,12.5,{align:'center'});
+            doc.setFont(undefined,'normal'); doc.setFontSize(6.5); doc.setTextColor(220,220,220);
+            doc.text(label+'  |  CLI: '+gv('cliName')+'  |  HQ: '+gv('hq')+'  |  Pg '+pg+'/2',pw/2,17,{align:'center'});
+            y=20;
+        } else {
+            doc.setFillColor(...C.headerBg); doc.rect(0,0,pw,7.5,'F');
+            doc.setDrawColor(...C.gold); doc.setLineWidth(0.4); doc.line(0,7.5,pw,7.5);
+            doc.setFont(undefined,'bold'); doc.setFontSize(6.5); doc.setTextColor(...C.gold);
+            doc.text('CLI: '+gv('cliName')+'  |  HQ: '+gv('hq'),mL,5.5);
+            doc.setFont(undefined,'normal'); doc.setFontSize(6.5); doc.setTextColor(220,220,220);
+            doc.text('Pg '+pg+'/2  |  '+label,mR,5.5,{align:'right'});
+            y=8.5;
+        }
+    }
+
+    // Summary card — larger rows
+    function summCard(title,rows,cx,cy,cw,ch){
+        doc.setFillColor(...C.summCardBg); doc.setDrawColor(...C.tableBorder); doc.setLineWidth(0.25);
+        doc.roundedRect(cx,cy,cw,ch,1,1,'FD');
+        doc.setFillColor(...C.summCardTitleBg); doc.roundedRect(cx+0.5,cy+0.5,cw-1,5,0.8,0.8,'F');
+        doc.setFont(undefined,'bold'); doc.setFontSize(7.5); doc.setTextColor(0,0,0);
+        doc.text(title.toUpperCase(),cx+cw/2,cy+4,{align:'center'});
+        let ry=cy+7;
+        rows.forEach((row,i)=>{
+            if(row==='hr'){ doc.setDrawColor(...C.tableBorder); doc.setLineWidth(0.18); doc.line(cx+1,ry,cx+cw-1,ry); ry+=0.8; return; }
+            if(i%2===0){ doc.setFillColor(248,252,255); doc.rect(cx+0.5,ry-0.2,cw-1,4.5,'F'); }
+            doc.setFont(undefined,'bold'); doc.setFontSize(6.5); doc.setTextColor(0,0,0);
+            doc.text(String(row[0]),cx+1.5,ry+3);
+            doc.setFont(undefined,'bold'); doc.setFontSize(7.5); doc.setTextColor(0,0,0);
+            doc.text(String(row[1]||''),cx+cw-1.5,ry+3,{align:'right'});
+            ry+=4.5;
+        });
+    }
+    function cardH(rows){ let h=8.5; rows.forEach(r=>{ h+=(r==='hr')?0.8:4.5; }); return h+1; }
+
+    // Compact signature box
+    function sigBox(name,hq,date,sx,sy,sw){
+        const sh=16;
+        doc.setFillColor(...C.sigBg); doc.setDrawColor(...C.tableBorder); doc.setLineWidth(0.22);
+        doc.roundedRect(sx,sy,sw,sh,1,1,'FD');
+        doc.setFillColor(...C.cardTitle); doc.roundedRect(sx+0.5,sy+0.5,sw-1,5,0.8,0.8,'F');
+        doc.setFont(undefined,'bold'); doc.setFontSize(7); doc.setTextColor(255,255,255);
+        doc.text('CLI NAME & SIGNATURE',sx+sw/2,sy+3.8,{align:'center'});
+        const fw=(sw-5)/3;
+        field('CLI Name',name,sx+1.5,sy+6,fw*2-1,9);
+        field('HQ',hq,sx+1.5+fw*2,sy+6,fw/2-0.5,9);
+        field('Date',date,sx+1.5+fw*2+fw/2,sy+6,fw/2-0.5,9);
+        return sy+sh+2;
+    }
+
+    // Grand total bar
+    function grandTotal(val,sx,sy,sw){
+        doc.setFillColor(...C.gtBg); doc.setDrawColor(...C.gtBorder); doc.setLineWidth(0.35);
+        doc.roundedRect(sx,sy,sw,7.5,0.8,0.8,'FD');
+        doc.setFont(undefined,'bold'); doc.setFontSize(8); doc.setTextColor(0,0,0);
+        doc.text('AMBUSH GRAND TOTAL:',sx+2,sy+5);
+        doc.setFont(undefined,'bold'); doc.setFontSize(10); doc.setTextColor(0,0,0);
+        doc.text(String(val||''),sx+sw-2,sy+5,{align:'right'});
+        return sy+8.5;
+    }
+
+    const d=collectAllData(); const s=d.summary;
+    const cGap=2, cW2=(cW-cGap)/2;
+
+    // ── Table style shared ──
+    const tblStyles = { fontSize:7, cellPadding:1.4, lineColor:[100,100,100], lineWidth:0.2, textColor:[0,0,0], fontStyle:'bold' };
+    const tblHeadStyles = { fillColor:C.tableHead, textColor:[255,255,255], fontStyle:'bold', fontSize:7, halign:'center' };
+    const tblAltStyles  = { fillColor:C.tableAlt };
+
+    // ══════════════════════════════════════════════════════════════
+    //  PAGE 1 — ANNEXURE-I
+    // ══════════════════════════════════════════════════════════════
+    pageHeader('ANNEXURE-I — LP/ALP MONITORING & SUMMARY',1);
+
+    // ── Info bar ──
+    const fw2=(cW-6)/4;
+    doc.setFillColor(...C.cardBg); doc.roundedRect(mL,y,cW,8,1,1,'F');
+    [['Name of CLI',gv('cliName')],['HQ',gv('hq')],['Month / Year',gv('monthYear')],['Date of Submission',gv('submissionDate')]].forEach((f,i)=>{
+        field(f[0],f[1],mL+1+i*(fw2+2),y+0.3,fw2,7.5);
+    });
+    y+=9;
+
+    // ── LP/ALP Monitoring Table ──
+    y=secBar('Monitoring Details of Assigned LP, ALP and LPS — ANNEXURE-I',mL,y,cW);
+    const filledLP=d.lpRows.filter(r=>r.name);
+    const allLP=[...filledLP,...Array(Math.max(0,15-filledLP.length)).fill({grade:'',name:'',fpDate:'',lobbyCounDate:'',alpName:'',alpFP:'',alpLobby:''})];
+    doc.autoTable({
+        head:[['SN','Gr','Name of Assigned LP','FP Date','Lobby Date','Name of ALP / LPS (Grade)','ALP FP','ALP Lobby']],
+        body:allLP.slice(0,15).map((r,i)=>[i+1,r.grade||'',r.name||'',r.fpDate||'',r.lobbyCounDate||'',r.alpName||'',r.alpFP||'',r.alpLobby||'']),
+        startY:y, margin:{left:mL,right:mL}, tableWidth:cW,
+        styles:tblStyles,
+        columnStyles:{0:{cellWidth:7,halign:'center'},1:{cellWidth:8,halign:'center'},2:{cellWidth:34},3:{cellWidth:16,halign:'center'},4:{cellWidth:18,halign:'center'},5:{cellWidth:40},6:{cellWidth:16,halign:'center'},7:{cellWidth:'auto',halign:'center'}},
+        headStyles:tblHeadStyles,
+        alternateRowStyles:tblAltStyles, theme:'grid',
+    });
+    y=doc.lastAutoTable.finalY+1.5;
+
+    // ── Summary: 4 cards in 2 columns ──
+    y=secBar('SUMMARY — ASSIGNED LP, ALP, LPS STATISTICS',mL,y,cW);
+    const c1=[
+        ['LP Allotted (Total)',s.lpAllottedTotal],
+        ['  Cat A',s.lpAllottedA],['  Cat B',s.lpAllottedB],['  Cat C',s.lpAllottedC],'hr',
+        ['LP – FPI (Total)',s.lpFPITotal],
+        ['  Cat A',s.lpFPIA],['  Cat B',s.lpFPIB],['  Cat C',s.lpFPIC],'hr',
+        ['Non-Assign LP Monitored',s.nonAssignLP],['Grading Changed',s.gradingChanged],'hr',
+        ['ALPs Assigned (Allotted)',s.alpAllotted],['ALPs – FPI Done',s.alpFPI],
+        ['ALPs – Counselled',s.alpCounselled],['ALPs – Balance',s.alpBalance],'hr',
+        ['LP(Shunter) Assigned',s.shunterAssigned],
+    ];
+    const c2=[
+        ['Mail/Pass (Day)',s.mailDay],['Mail/Pass (Night)',s.mailNight],['Mail/Pass KM',s.mailKM],'hr',
+        ['Goods Train (Day)',s.goodsDay],['Goods Train (Night)',s.goodsNight],['Goods KM',s.goodsKM],'hr',
+        ['LPS Monitored',s.lpsMonitored],'hr',
+        ['No. of SPM Done',s.spmDone],['No. of CVVRS Done',s.cvvrsDone],'hr',
+        ['SPM Analysis Done',d.spm.count],['CVVRS Analysis Done',d.cvvrs.count],
+        ['Shunting Monitoring',s.shunting],
+    ];
+    const c3=[
+        ['Overdue Cat A',s.overdueA],['Overdue Cat B',s.overdueB],['Overdue Cat C',s.overdueC],
+        ['Overdue Reason',s.overdueReason],'hr',
+        ['LC (Day)',s.lcDay],['LC (Night)',s.lcNight],['LC KM',s.lcKM],'hr',
+        ['Station Inspection',s.stationInsp],['Running Room Insp.',s.rrInsp],['Lobby Inspection',s.lobbyInsp],
+    ];
+    const c4=[
+        ['Ambush Check (Total)',s.ambushTotal],['Loco Failure',s.locoFailure],
+        ['Signal Put Back',s.signalPutBack],['CMS Irregularities',s.cmsIrr],
+        ['CMS Attentions',s.cmsAtten],['Derailment/Accident',s.derailment],
+    ];
+    const row1H=Math.max(cardH(c1),cardH(c2));
+    summCard('Assigned LP, ALP, LPS Statistics',c1,mL,y,cW2,row1H);
+    summCard('Train Monitoring',c2,mL+cW2+cGap,y,cW2,row1H);
+    y+=row1H+cGap;
+    const row2H=Math.max(cardH(c3),cardH(c4));
+    summCard('Overdue & Inspection',c3,mL,y,cW2,row2H);
+    summCard('Other Statistics',c4,mL+cW2+cGap,y,cW2,row2H);
+    y+=row2H+1.5;
+
+    // ── Activities + Special Drives side by side ──
+    const half=(cW-2)/2;
+    const twoY=y;
+    secBar('Activity / Training & Special Events',mL,y,half);
+    const filledAct=d.activities.filter(a=>a.desc);
+    const allAct=[...filledAct,...Array(Math.max(0,5-filledAct.length)).fill({desc:'',date:'',place:'',remarks:''})];
+    doc.autoTable({
+        head:[['SN','Activity / Event','Date','Place']],
+        body:allAct.slice(0,Math.max(5,filledAct.length)).map((a,i)=>[i+1,a.desc||'',a.date||'',a.place||'']),
+        startY:twoY+6.8, margin:{left:mL,right:pw/2+1}, tableWidth:half,
+        styles:{fontSize:6.5,cellPadding:1.3,lineColor:[100,100,100],lineWidth:0.2,textColor:[0,0,0],fontStyle:'bold'},
+        columnStyles:{0:{cellWidth:6,halign:'center'},2:{cellWidth:15,halign:'center'},3:{cellWidth:17}},
+        headStyles:tblHeadStyles,
+        alternateRowStyles:tblAltStyles, theme:'grid',
+    });
+    const actEndY=doc.lastAutoTable.finalY;
+
+    const drX=mL+half+2;
+    secBar('Special Drives Undertaken',drX,twoY,half);
+    const filledDr=d.drives.filter(dr=>dr.desc);
+    const allDr=[...filledDr,...Array(Math.max(0,5-filledDr.length)).fill({desc:'',status:''})];
+    doc.autoTable({
+        head:[['SN','Special Drive Description','Status']],
+        body:allDr.slice(0,Math.max(5,filledDr.length)).map((dr,i)=>[i+1,dr.desc||'',dr.status||'']),
+        startY:twoY+6.8, margin:{left:drX,right:mL}, tableWidth:half,
+        styles:{fontSize:6.5,cellPadding:1.3,lineColor:[100,100,100],lineWidth:0.2,textColor:[0,0,0],fontStyle:'bold'},
+        columnStyles:{0:{cellWidth:6,halign:'center'},2:{cellWidth:18,halign:'center'}},
+        headStyles:tblHeadStyles,
+        alternateRowStyles:tblAltStyles, theme:'grid',
+    });
+    y=Math.max(actEndY,doc.lastAutoTable.finalY)+1.5;
+
+    sigBox(d.signature.name,d.signature.hq||gv('hq'),d.signature.date,mR-80,y,80);
+
+    // ══════════════════════════════════════════════════════════════
+    //  PAGE 2 — ANNEXURE-II
+    // ══════════════════════════════════════════════════════════════
+    doc.addPage(); y=0;
+    pageHeader('ANNEXURE-II — AMBUSH, BEATS & SPM/CVVRS',2);
+    y=infoStrip(mL,y,cW,'ANNEXURE-II');
+
+    // ── Ambush table ──
+    y=secBar('Ambush Checking Summary',mL,y,cW);
+    const ambData=d.ambush.map((a,i)=>[i+1,a.type,a.count||'',a.abnormality||'',a.action||'']);
+    doc.autoTable({
+        head:[['SN','Type of Ambush Inspection','No.','Abnormalities Found','Action Taken']],
+        body:ambData.length?ambData:[['-','-','-','-','-']],
+        startY:y, margin:{left:mL,right:mL}, tableWidth:cW,
+        styles:{fontSize:7,cellPadding:1.4,lineColor:[100,100,100],lineWidth:0.2,textColor:[0,0,0],fontStyle:'bold'},
+        columnStyles:{0:{cellWidth:7,halign:'center'},1:{cellWidth:68},2:{cellWidth:12,halign:'center'},3:{cellWidth:55},4:{cellWidth:'auto'}},
+        headStyles:tblHeadStyles,
+        alternateRowStyles:tblAltStyles, theme:'grid',
+    });
+    y=doc.lastAutoTable.finalY+1;
+    y=grandTotal(d.ambushGrandTotal,mL,y,cW/2-2);
+
+    // ── End-to-End Beats ──
+    y=secBar('End-to-End Beats Conducted',mL,y,cW);
+    const filledB=d.beats.filter(b=>b.lp);
+    const allB=[...filledB,...Array(Math.max(0,15-filledB.length)).fill({date:'',lp:'',loco:'',train:'',from:'',to:'',abnormality:''})];
+    doc.autoTable({
+        head:[['Date','Name of LP','Loco No.','Train No.','From','To','Abnormality Noticed']],
+        body:allB.slice(0,Math.max(15,filledB.length)).map(b=>[b.date||'',b.lp||'',b.loco||'',b.train||'',b.from||'',b.to||'',b.abnormality||'']),
+        startY:y, margin:{left:mL,right:mL}, tableWidth:cW,
+        styles:{fontSize:7,cellPadding:1.4,lineColor:[100,100,100],lineWidth:0.2,textColor:[0,0,0],fontStyle:'bold'},
+        columnStyles:{0:{cellWidth:13,halign:'center'},1:{cellWidth:44},2:{cellWidth:14,halign:'center'},3:{cellWidth:16,halign:'center'},4:{cellWidth:11,halign:'center'},5:{cellWidth:11,halign:'center'}},
+        headStyles:tblHeadStyles,
+        alternateRowStyles:tblAltStyles, theme:'grid',
+    });
+    y=doc.lastAutoTable.finalY+1;
+
+    // ── SPM & CVVRS Detail ──
+    y=secBar('SPM & CVVRS Detail (End-to-End)',mL,y,cW);
+    const filledSPM=d.spmDetail.filter(s2=>s2.lp||s2.date);
+    const allSPM=[...filledSPM,...Array(Math.max(0,15-filledSPM.length)).fill({date:'',lp:'',loco:'',train:'',from:'',to:'',type:'',abnormality:''})];
+    doc.autoTable({
+        head:[['SN','Date','Name of LP / HQ','Loco No.','Train No.','From','To','Type','Abnormality Noticed']],
+        body:allSPM.slice(0,Math.max(15,filledSPM.length)).map((s2,i)=>[i+1,s2.date||'',s2.lp||'',s2.loco||'',s2.train||'',s2.from||'',s2.to||'',s2.type||'',s2.abnormality||'']),
+        startY:y, margin:{left:mL,right:mL}, tableWidth:cW,
+        styles:{fontSize:7,cellPadding:1.4,lineColor:[100,100,100],lineWidth:0.2,textColor:[0,0,0],fontStyle:'bold'},
+        columnStyles:{0:{cellWidth:7,halign:'center'},1:{cellWidth:13,halign:'center'},2:{cellWidth:38},3:{cellWidth:13,halign:'center'},4:{cellWidth:14,halign:'center'},5:{cellWidth:11,halign:'center'},6:{cellWidth:11,halign:'center'},7:{cellWidth:17,halign:'center'},8:{cellWidth:'auto'}},
+        headStyles:tblHeadStyles,
+        alternateRowStyles:tblAltStyles, theme:'grid',
+    });
+    y=doc.lastAutoTable.finalY+1.5;
+    sigBox(d.a2Signature.name||d.signature.name,gv('hq'),d.a2Signature.date||d.signature.date,mR-80,y,80);
+
+    doc.save('MCDO_MARCH_'+(gv('hq')||'RPR')+'_'+(new Date().toISOString().split('T')[0])+'.pdf');
+    showMsg('✅ PDF generated — 2 pages (Portrait A4)!','success');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SUBMIT STATE — tracks whether data has been submitted
+// ═══════════════════════════════════════════════════════════
+let dataSubmitted = false;
+
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+function showMsg(text, type) {
+    ['message1','message2'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.textContent = text; el.className = 'message '+type; el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 5000);
+    });
+}
+
+function previewSig(event, previewId, imgId) {
+    const file = event.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById(imgId).src = e.target.result;
+        document.getElementById(previewId).style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+// ── Voice Typing ──────────────────────────────────────────
+let recognition=null, voiceEnabled=false, currentInput=null, originalInputElement=null;
+
+function initVoiceRecognition(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){showMsg('Voice recognition not supported.','error');return false;}
+    recognition=new SR();
+    recognition.continuous=true; recognition.interimResults=false; recognition.lang='en-IN';
+    recognition.onresult=ev=>{
+        if(!currentInput)return;
+        const final=Array.from(ev.results).filter(r=>r.isFinal).map(r=>r[0].transcript).join('');
+        if(!final)return;
+        const cur=currentInput.selectionStart;
+        currentInput.value=currentInput.value.substring(0,cur)+final.toUpperCase()+currentInput.value.substring(cur);
+    };
+    recognition.onerror=ev=>{
+        if(ev.error==='not-allowed'){showMsg('Mic access denied.','error');
+        document.getElementById('voiceToggle').checked=false;toggleVoiceTyping();}
+    };
+    return true;
+}
+async function toggleVoiceTyping(){
+    const toggle=document.getElementById('voiceToggle');
+    const status=document.getElementById('voiceStatus');
+    voiceEnabled=toggle.checked;
+    if(voiceEnabled){
+        try{
+            const s=await navigator.mediaDevices.getUserMedia({audio:true});
+            s.getTracks().forEach(t=>t.stop());
+            if(!recognition&&!initVoiceRecognition()){toggle.checked=false;return;}
+            status.textContent='ON'; status.style.color='#2ecc71';
+            document.getElementById('voiceIndicator').classList.add('listening');
+            recognition.start();
+            showMsg('Voice typing enabled!','success');
+            document.querySelectorAll('input[type="text"],textarea').forEach(el=>{
+                el.addEventListener('focus',handleInputFocus);
+                el.addEventListener('blur',handleInputBlur);
+            });
+        }catch(err){showMsg('Microphone permission denied.','error');toggle.checked=false;voiceEnabled=false;}
+    }else{
+        status.textContent='OFF'; status.style.color='white';
+        if(recognition)recognition.stop();
+        document.getElementById('voiceIndicator').classList.remove('listening');
+        document.querySelectorAll('input[type="text"],textarea').forEach(el=>{
+            el.removeEventListener('focus',handleInputFocus);
+            el.removeEventListener('blur',handleInputBlur);
+        });
+        currentInput=null;
+        showMsg('Voice typing disabled.','success');
+    }
+}
+function handleInputFocus(e){
+    if(voiceEnabled){currentInput=e.target;currentInput.style.borderColor='#e74c3c';currentInput.style.boxShadow='0 0 10px rgba(231,76,60,.3)';}
+}
+function handleInputBlur(e){
+    if(voiceEnabled&&e.target===currentInput){e.target.style.borderColor='#b3d9ff';e.target.style.boxShadow='none';}
+}
+
+function toggleMobileView(){
+    const on=document.getElementById('mobileToggle').checked;
+    document.body.classList.toggle('mobile-view',on);
+    showMsg('Mobile view '+(on?'enabled':'disabled')+'!','success');
+}
+
+// ── Sync signature CLI dropdowns from main CLI select ──
+function syncSigFromSelect() {
+    // When sig card dropdown changes, no additional action needed
+}
+
+function syncAllSigDropdowns() {
+    const val = document.getElementById('cliName').value;
+    ['sig_cliName','a2_sigName'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el && val) el.value = val;
+    });
+}
+
+// ── INIT ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+    buildLPTable();
+    buildAmbushTable();
+    buildBeatTable();
+    buildSPMTable();
+    buildActivityTable();
+    buildDriveTable();
+
+    document.getElementById('submissionDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('a2_sigDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('sig_date').value = new Date().toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
